@@ -40,23 +40,80 @@ button.selected{background:#17202a;color:#fff;border-color:#17202a}
 .alerta{animation:alertaPulso 1.2s ease-in-out infinite}.alerta .tt{animation:alertaTitulo 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta .tt{animation:none}}
 .alerta .fecha{margin-top:8px;font-size:13px;font-weight:700;color:#7a271a;opacity:.85}
+
+/* ===== REDISEÑO V2.76: solo aspecto (colores AD SERCA: azul #132169, rojo #E0201B) ===== */
+:root{--az:#132169;--rj:#E0201B}
+body{background:#EEF0F3;color:#1F2328;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button{font-family:inherit}
+header.top{background:var(--az);color:#fff;border-bottom:5px solid var(--rj)}
+header.top .in{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.logo{width:72px;height:72px;border-radius:6px;background:#fff;display:block}
+.ttl{flex:1 1 260px;min-width:0}
+h1{margin:0;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:34px;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+.version-badge{display:inline-block;background:var(--rj);color:#fff;font-family:Inter,sans-serif;font-size:12px;font-weight:700;letter-spacing:0;padding:4px 9px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.ttl .sub{font-size:14px;color:#C9CDD3;margin-top:2px}
+header.top #stats{color:#C9CDD3;font-size:13px;margin-top:2px}
+.hora{text-align:right}.hora .lb{font-size:12px;color:#C9CDD3;text-transform:uppercase;letter-spacing:.08em}
+#clock{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:48px;line-height:1}
+main{max-width:1200px;margin:0 auto;padding:0 24px 40px}
+#store-alerts{margin-top:4px}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:20px}
+.card{border-radius:16px;padding:22px;margin:0;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.pick{flex:1 1 380px;min-width:0}.res{flex:1.3 1 460px;min-width:0}
+.pickers{display:flex;flex-direction:column;gap:22px;grid-template-columns:none}
+h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5B6370}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid button{min-height:48px;border:1.5px solid #D5D9DF;background:#F7F8FA;color:#1F2328;border-radius:10px;padding:8px 12px;text-align:left;font-size:15px;font-weight:500;display:flex;gap:8px;align-items:center}
+.grid button .num{font-family:"Barlow Condensed",Inter,sans-serif;font-size:21px;font-weight:700}
+#orig button .num{color:var(--rj)}#dest button .num{color:#5B6370}
+#orig button.selected{background:var(--rj);border-color:var(--rj);color:#fff;font-weight:600}
+#dest button.selected{background:var(--az);border-color:var(--az);color:#fff;font-weight:600}
+#orig button.selected .num,#dest button.selected .num{color:#fff}
+#result:empty::before{content:"Elige la tienda de origen y la de destino.";display:block;color:#5B6370;font-size:15px;padding:6px 0}
+.result{margin:0;padding:0;background:transparent}
+.big{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px;padding:0 0 14px;border-bottom:1px solid #E4E7EB;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.1}
+.big .o{color:var(--rj)}.big .d{color:var(--az)}.big .ar{color:#5B6370;font-size:26px}
+.step{border-radius:12px}
+.step.ok,.step.past{padding:14px 16px;margin-top:10px;border:1px solid #E4E7EB;border-left:5px solid}
+.step.ok{background:#F6FDF9;border-color:#ABEFC6;border-left-color:#16a34a}
+.step.past{background:#FEF6F5;border-color:#FECDCA;border-left-color:#d92d20}
+.step b{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#5B6370}
+.tag{float:right;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:#DCFAE6;color:#067647}
+.step.past .tag{background:#FEE4E2;color:#B42318}
+.trip .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5B6370}
+.trip .val{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.1}
+.step.first{padding:20px 18px}
+.step.first b{color:#067647}
+.step.first .tag{background:#067647;color:#fff;font-size:13px}
+.step.first .trip .val{font-size:52px;color:#054F31}
+.step.first .trip .lbl{color:#3B4B42}
+.before{background:#F7F8FA;border-radius:12px}.before h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5B6370}
+.chip{border-radius:10px;font-weight:600}
+.warn{background:#FFF4E5;border:1px solid #F3C98B;border-left:5px solid #F3A64B;border-radius:12px}
+.warn .ln,.warn .nm{color:#6B3E00}
+.info{border-radius:12px}
+.alerta{border-radius:12px}
+.alerta .tt .fd{display:inline-block;font-family:"Barlow Condensed",Inter,sans-serif;font-size:1.7em;line-height:1;margin-left:6px;white-space:nowrap}
+@media(max-width:650px){header.top .in{padding:12px 16px}main{padding:0 12px 28px}h1{font-size:26px}#clock{font-size:38px}.hora{text-align:left}.card{padding:16px}.step.first .trip .val{font-size:30px}.trip .val{font-size:24px}.trip{gap:6px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<header class="top"><div class="in">
+<img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.76</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
+</div></header>
 <main>
-<section class="card">
-<h1>📦 COMPROBADOR TRASPASOS <span class="version-badge">V2.75</span></h1>
-<div id="stats" class="small" aria-live="polite"></div>
 <div id="store-alerts" aria-live="polite"></div>
-<div class="clock">🕐 <span id="clock"></span></div>
-<div class="pickers">
-<div><h2>ORIGEN</h2><div id="orig" class="grid"></div></div>
-<div class="arrow">→</div>
-<div><h2>DESTINO</h2><div id="dest" class="grid"></div></div>
+<div class="cols">
+<section class="card pick"><div class="pickers">
+<div><h2>1 · SALE DE</h2><div id="orig" class="grid"></div></div>
+<div><h2>2 · VA A</h2><div id="dest" class="grid"></div></div>
+</div></section>
+<section class="card res"><div id="before"></div><div id="result"></div></section>
 </div>
-<div id="before"></div>
-<div id="result"></div>
-</section>
 </main>
 <script>
 // ============================================================
@@ -307,9 +364,9 @@ function enumerate(from,to){
 function chainText(p){return p.legs.map(x=>fmt(x.dep)+(Math.floor(x.dep/1440)>0?" D/S":"")+" → "+fmt(x.arr)+(Math.floor(x.arr/1440)>0?" D/S":"")).join("  |  ")}
 function routeText(p){return p.legs.map(x=>DISPLAY_NAMES[x.edge[1]]||x.edge[1]).concat(DISPLAY_NAMES[p.legs[p.legs.length-1].edge[2]]||p.legs[p.legs.length-1].edge[2]).join(" → ")}
 function calc(){renderBefore();const out=document.querySelector('#result'); if(!origin||!destination){out.innerHTML='';return} if(origin===destination){out.innerHTML='<div class="result"><div class="big">Mismo almacén.</div></div>';return}
-  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){out.innerHTML='<div class="result"><div class="big">'+(DISPLAY_NAMES[origin]||origin)+' → '+(DISPLAY_NAMES[destination]||destination)+'</div><div class="steps"><div class="step ok first"><b>🔁 CRUCES CONTINUOS CADA 30 MIN</b><div class="trip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div><span class="lbl">HORARIO</span><span class="val">SIN HORARIO</span></div></div></div></div></div>';return}
+  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){out.innerHTML='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps"><div class="step ok first"><b>🔁 CRUCES CONTINUOS CADA 30 MIN</b><div class="trip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div><span class="lbl">HORARIO</span><span class="val">SIN HORARIO</span></div></div></div></div></div>';return}
   const r=enumerate(origin,destination); if(!r.paths.length){out.innerHTML='<div class="result"><div class="big">🔴 Sin cadena encontrada</div><div class="incident">No hay un servicio directo o una cadena válida con los horarios cargados.</div></div>';return}
-  let s='<div class="result"><div class="big">'+(DISPLAY_NAMES[origin]||origin)+' → '+(DISPLAY_NAMES[destination]||destination)+'</div><div class="steps">';
+  let s='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps">';
   const now=nowMin();
   const dsf=x=>{const n=Math.floor(x/1440);return n<=0?'':n===1?' D/S':' +'+n+'D'};
   const items=r.paths.map(p=>{const f=p.legs[0],l=p.legs[p.legs.length-1];return {pedido:f.edge[5],tr:f.edge[6]||'',dep:f.dep,arr:l.arr,past:f.dep<now||cutoffAbs(f.edge[5],f.dep)<now,next:false}});
@@ -321,7 +378,7 @@ function calc(){renderBefore();const out=document.querySelector('#result'); if(!
   items.forEach((x,i)=>{const first=i===firstIdx;s+='<div class="step '+(x.past?'past':'ok')+(first?' first':'')+'"><b>Viaje '+(i+1)+'</b><span class="tag">'+(x.past?'YA PASADO':(first?'PRÓXIMO':'DISPONIBLE')+(x.next?' · MAÑANA':''))+'</span><div class="trip"><div><span class="lbl">H. PEDIDO</span><span class="val">'+pedidoText(x.pedido,x.dep)+'</span>'+trText(x)+'</div><div><span class="lbl">SALIDA</span><span class="val">'+fmt(x.dep)+dsf(x.dep)+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+fmt(x.arr)+dsf(x.arr)+'</span></div></div></div>'});
   s+='</div></div>';out.innerHTML=s;
 }
-function buttons(id,type){const box=document.querySelector(id);if(!STORES.length){box.innerHTML='<div class="small">Sin tiendas cargadas.</div>';return}[...STORES].sort((a,b)=>(DISPLAY_NAMES[a]||a).localeCompare(DISPLAY_NAMES[b]||b,'es',{numeric:true})).forEach(s=>{const b=document.createElement('button');b.type='button';b.dataset.store=s;b.textContent=DISPLAY_NAMES[s]||s;b.onclick=()=>{if(type==='o')origin=s;else destination=s;mark();calc();renderStoreAlerts();contarConsulta()};box.appendChild(b)})}
+function buttons(id,type){const box=document.querySelector(id);if(!STORES.length){box.innerHTML='<div class="small">Sin tiendas cargadas.</div>';return}[...STORES].sort((a,b)=>(DISPLAY_NAMES[a]||a).localeCompare(DISPLAY_NAMES[b]||b,'es',{numeric:true})).forEach(s=>{const b=document.createElement('button');b.type='button';b.dataset.store=s;{const nm=DISPLAY_NAMES[s]||s,m=nm.match(/^(\d+)\s+(.*)$/);if(m){const sp=document.createElement('span');sp.className='num';sp.textContent=m[1];b.appendChild(sp);b.appendChild(document.createTextNode(m[2]))}else b.textContent=nm}b.onclick=()=>{if(type==='o')origin=s;else destination=s;mark();calc();renderStoreAlerts();contarConsulta()};box.appendChild(b)})}
 function mark(){document.querySelectorAll('#orig button').forEach(b=>b.classList.toggle('selected',b.dataset.store===origin));document.querySelectorAll('#dest button').forEach(b=>b.classList.toggle('selected',b.dataset.store===destination))}
 let lastMin=-1;
 function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
@@ -349,7 +406,7 @@ function renderStoreAlerts(){
   const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
   sel.forEach(st=>{
     const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&a.tiendas.includes(st)});
-    day.forEach(a=>{h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+' '+a.fecha.split('-').reverse().join('/')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
+    day.forEach(a=>{h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span></div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
     const i=STORE_INFO[st];if(!i)return;
     const av=day.length?[]:(i.avisos||[]);
     const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
