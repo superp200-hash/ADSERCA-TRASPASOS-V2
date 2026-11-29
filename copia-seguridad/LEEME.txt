@@ -1,0 +1,4 @@
+PUNTO DE REINICIO · COPIA OPERATIVA V2.75 (antes del rediseño V2.76)
+- Esta carpeta guarda la última versión que funcionaba antes del cambio de aspecto.
+- Se puede abrir directamente: /copia-seguridad/index-V2.75.html
+- Para volver a ella: copiar index-V2.75.html sobre index.html en la raíz, o recuperar la etiqueta de GitHub "punto-reinicio-V2.75".

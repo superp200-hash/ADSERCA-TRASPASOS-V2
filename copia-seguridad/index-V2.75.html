@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRASPASOS TIENDA V3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#17202a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{width:100%;max-width:none;margin:auto;padding:10px 12px}.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+h1{margin:0 0 5px;font-size:25px}.muted{color:#667085}.clock{font-size:18px;font-weight:700;margin:12px 0}
+.pickers{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;align-items:start;width:100%}.arrow{font-size:34px;font-weight:800;text-align:center;margin-top:60px}
+h2{font-size:14px;margin:8px 0 9px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+button{min-height:48px;border-radius:11px;border:1px solid #d0d5dd;background:#fff;font-weight:700;padding:8px;cursor:pointer}
+button.selected{background:#17202a;color:#fff;border-color:#17202a}
+.result{margin-top:16px;padding:15px;border-radius:14px;background:#f7f8fa}.big{font-size:25px;font-weight:800;margin-bottom:10px}
+.warn{margin-top:12px;padding:12px;border-left:4px solid #f59e0b;background:#fff5df;border-radius:8px}.error{margin-top:12px;padding:12px;border-left:4px solid #d92d20;background:#fff0ef;border-radius:8px}
+.steps{margin-top:10px}.step{padding:9px 0;border-bottom:1px solid #e7e9ec}.step:last-child{border:0}
+.chain{font-weight:800;font-size:17px;line-height:1.5}.meta{font-size:14px;color:#667085;margin-top:4px}.incident{margin-top:10px;padding:10px 12px;border-left:4px solid #d92d20;background:#fff0ef;border-radius:8px;font-size:14px}
+.small{font-size:13px;color:#667085}
+@media(max-width:900px){main{padding:8px}.grid{gap:6px}}
+@media(max-width:650px){.pickers{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.trip .lbl{display:block;font-size:12px;color:#667085;font-weight:700}.trip .val{display:block;font-size:22px;font-weight:800}
+.step.ok,.step.past{border-radius:10px;padding:10px 12px;margin-top:8px;border:0;border-left:5px solid}.step.ok{background:#e7f6ec;border-left-color:#16a34a}.step.past{background:#fdecea;border-left-color:#d92d20}.step.past .val{color:#b42318}.step.ok .val{color:#166534}.tag{float:right;font-size:12px;font-weight:800}.step.ok .tag{color:#166534}.step.past .tag{color:#b42318}
+.trn{display:block;margin-top:5px;font-size:16px;font-weight:900;color:#854d0e;line-height:1.25}.trn-no{color:#b42318}
+.step.first{background:#d1fae5;box-shadow:0 0 0 2px #16a34a}.step.first .tag{font-size:13px}
+/* El viaje PRÓXIMO (el primero disponible) parpadea en verde; se desactiva si el dispositivo pide menos movimiento */
+@keyframes proximoPulso{0%,100%{background:#d1fae5;box-shadow:0 0 0 2px #16a34a,0 0 0 0 rgba(22,163,74,.5)}50%{background:#86efac;box-shadow:0 0 0 3px #15803d,0 0 16px 5px rgba(22,163,74,.55)}}
+.step.first{animation:proximoPulso 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.step.first{animation:none}}
+.info{margin-top:12px;padding:12px;border-left:4px solid #2563eb;background:#eff6ff;border-radius:8px}.storebox{margin-top:12px}.storebox .nm{font-weight:800;margin-bottom:4px}.storebox .ln{font-size:14px;margin-top:3px}
+.warn .ln{font-size:17px;font-weight:800;color:#92400e}.warn .nm{font-size:15px}
+.before{margin-top:14px;padding:12px;border-radius:12px;background:#f7f8fa}.before h3{margin:0 0 8px;font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:0;padding:6px 10px;text-align:left;font-size:13px;line-height:1.3}.chip span{display:block;font-weight:600;font-size:12px;color:#667085}.chip.best{border-color:#16a34a;background:#e7f6ec}.chip.best span{color:#166534}
+.alerta{margin-top:12px;padding:14px 14px 12px;border-left:7px solid #b42318;background:#fff0ef;border-radius:10px;box-shadow:0 0 0 2px #fda29b}.alerta .tt{font-size:19px;font-weight:900;color:#b42318;margin-bottom:6px}.alerta .ln{font-size:16px;font-weight:700;color:#7a271a;margin-top:3px}
+/* Las alertas de día (festivos...) parpadean con un halo rojo para que se vean; se desactiva si el dispositivo pide menos movimiento */
+@keyframes alertaPulso{0%,100%{background:#fff0ef;box-shadow:0 0 0 2px #fda29b,0 0 0 0 rgba(180,35,24,.55)}50%{background:#ffd2cd;box-shadow:0 0 0 3px #b42318,0 0 18px 6px rgba(180,35,24,.55)}}
+@keyframes alertaTitulo{0%,100%{opacity:1}50%{opacity:.35}}
+.alerta.verde{border-left-color:#15803d;background:#ecfdf3;box-shadow:0 0 0 2px #86efac}.alerta.verde .tt{color:#15803d}.alerta.verde .ln{color:#14532d}
+@keyframes alertaPulsoVerde{0%,100%{background:#ecfdf3;box-shadow:0 0 0 2px #86efac,0 0 0 0 rgba(22,163,74,.55)}50%{background:#bbf7d0;box-shadow:0 0 0 3px #15803d,0 0 18px 6px rgba(22,163,74,.55)}}
+.alerta.verde{animation:alertaPulsoVerde 1.2s ease-in-out infinite}
+.alerta{animation:alertaPulso 1.2s ease-in-out infinite}.alerta .tt{animation:alertaTitulo 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta .tt{animation:none}}
+.alerta .fecha{margin-top:8px;font-size:13px;font-weight:700;color:#7a271a;opacity:.85}
+</style>
+</head>
+<body>
+<main>
+<section class="card">
+<h1>📦 COMPROBADOR TRASPASOS <span class="version-badge">V2.75</span></h1>
+<div id="stats" class="small" aria-live="polite"></div>
+<div id="store-alerts" aria-live="polite"></div>
+<div class="clock">🕐 <span id="clock"></span></div>
+<div class="pickers">
+<div><h2>ORIGEN</h2><div id="orig" class="grid"></div></div>
+<div class="arrow">→</div>
+<div><h2>DESTINO</h2><div id="dest" class="grid"></div></div>
+</div>
+<div id="before"></div>
+<div id="result"></div>
+</section>
+</main>
+<script>
+// ============================================================
+// DATOS: aquí empiezas de cero. Rellena estas tres listas.
+// ============================================================
+
+// 1) Tiendas (nombre interno, sin repetir). Ej: ["TIENDA A","TIENDA B"]
+const STORES=["ATALAYAS","ALICANTE","ALICANTE NORTE","SAN VICENTE","MUCHAMIEL","TORREVIEJA","HORADADA","ELCHE CARRUS","ORIHUELA","ONDARA","ALMANSA","ALBACETE","IBI","ALCOY","ASPE","ELDA","VILLENA","BENIDORM","CALPE","HELLIN","VILLARROBLEDO","LA RODA","CUENCA","TARANCON","DENIA","JAVEA","VILLAJOYOSA","ELCHE INCA"];
+
+// 2) Nombre que se muestra en el botón. Ej: {"TIENDA A":"01 TIENDA A"}
+const DISPLAY_NAMES={"ATALAYAS":"00 ATALAYAS","ALICANTE":"01 ALICANTE","TORREVIEJA":"04 TORREVIEJA","HORADADA":"22 HORADADA","ORIHUELA":"06 ORIHUELA","ONDARA":"15 ONDARA","BENIDORM":"03 BENIDORM","CUENCA":"18 CUENCA","JAVEA":"25 JÁVEA","VILLAJOYOSA":"23 VILLAJOYOSA","ELCHE INCA":"29 ELCHE INCA","DENIA":"26 DENIA","TARANCON":"20 TARANCON","VILLARROBLEDO":"19 VILLARROBLEDO","LA RODA":"27 LA RODA","HELLIN":"28 HELLIN","CALPE":"21 CALPE","VILLENA":"05 VILLENA","ALCOY":"07 ALCOY","ELDA":"09 ELDA","ASPE":"24 ASPE","IBI":"30 IBI","ALBACETE":"08 ALBACETE","ALMANSA":"17 ALMANSA","ELCHE CARRUS":"11 ELCHE CARRUS","MUCHAMIEL":"10 MUCHAMIEL","SAN VICENTE":"12 SAN VICENTE","ALICANTE NORTE":"16 ALICANTE NORTE"};
+
+// 3) Avisos y repartos por tienda: solo se muestran cuando esa tienda está seleccionada (origen o destino).
+//    avisos:   frases de aviso (ej. horario de cierre)
+//    repartos: líneas con los repartos y sus horarios (ej. "Reparto mañana: 09:00 y 12:30")
+const STORE_INFO={
+  "JAVEA":{avisos:["CIERRA A LAS 18:00"],repartos:[]},
+  "ONDARA":{avisos:["CORTA PEDIDOS A LAS 18:00"],repartos:[]},
+  "CALPE":{avisos:["HORARIO DE 08:30 A 18:00 · ABIERTO AL PÚBLICO A MEDIODÍA"],repartos:[
+    "Benissa: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 15:00 · 16:00 · 17:00",
+    "Teulada / Moraira: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 15:00 · 16:00 · 17:00",
+    "Jalón: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 14:00 · 15:00 · 16:00 · 17:00"
+  ]},
+  "BENIDORM":{avisos:["SALIDA 12:30 A 00: LLEGADA 14:00. CON SUERTE LLEGA 13:30, PERO NO ES SEGURO"],repartos:[
+    "La Nucia: 08:15 · 09:30 · 10:45 · 12:00 · 13:15 · 14:15 · 15:30 · 16:30",
+    "Altea: 08:15 · 09:30 · 10:45 · 12:00 · 13:15 · 14:15 · 15:30 · 16:30 · 17:30",
+    "Benidorm: 08:15 · 09:30 · 10:30 · 11:30 · 12:30 · 13:30 · 14:30 · 16:00 · 17:30 · 18:15",
+    "(Nucia y Altea: hasta las 12:00 salen 2 repartidores; desde las 13:15, 1 repartidor.)"
+  ]},
+  "VILLENA":{avisos:[],repartos:[
+    "Yecla: 08:15 · 09:30 · 10:45 · 11:45 · 12:30 · 15:30 · 17:00 · 18:30",
+    "Caudete: 08:45 · 10:00 · 11:15 · 12:30 · 15:45 · 17:00 · 18:30",
+    "Banyeres: 08:45 · 09:45 · 11:00 · 12:15 · 15:45 · 17:00 · 18:30",
+    "Benejama: 08:45 · 09:45 · 11:00 · 12:15 · 15:45 · 17:00 · 18:30",
+    "Cañada: 08:45 · 09:45 · 11:00 · 12:15 · 15:45 · 17:00 · 18:30",
+    "Biar: reparto desde tienda",
+    "Jumilla: 08:15 · 11:45 · 15:30 · 18:30"
+  ]},
+  "ELCHE SECTOR":{avisos:["CERRADO AL PÚBLICO DE 13:30 A 16:00, SOLO UN REPARTIDOR","DE 13:30 A 16:00 NO SE ATIENDEN TELÉFONOS, WASAPS NI CHATS"],repartos:[
+    "La Marina: 09:00 · 10:15 · 11:30 · 12:45 · 16:15 · 18:00",
+    "Las Bayas: 09:00 · 10:15 · 11:30 · 12:45 · 16:15 · 18:00",
+    "Santa Pola: 09:00 · 10:15 · 11:30 · 12:45 · 16:15 · 18:00",
+    "Valverde: 09:00 · 10:15 · 11:30 · 12:45 · 16:15 · 18:00"
+  ]},
+  "ELCHE INCA":{avisos:["TELÉFONO DE CONTACTO: JOSÉ MANUEL PRIETO · 622 499 385","TELÉFONO DE CONTACTO: ALBERTO DE LA HOZ · 661 955 865"],repartos:[]},
+  "ALICANTE":{avisos:["CERRADO DE 13:30 A 16:00 AL PÚBLICO · REPARTO A TALLER POR ZONAS"],repartos:[]},
+  "ALICANTE NORTE":{avisos:["CIERRA DE 13:30 A 16:00 · REPARTO SÍ A LOS HABITUALES","CIERRE A LAS 19:30"],repartos:[]},
+  "HORADADA":{avisos:["CERRADO DE 13:30 A 16:00","A CLIENTES HASTA 14:00 CON 1 REPARTIDOR","DE 14:00 A 16:00 SOLO REPARTO DE RUTAS"],repartos:[
+    "San Javier / El Mirador: 09:00 · 10:30 · 12:00 · 16:15 · 17:30",
+    "San Pedro: 09:00 · 10:30 · 11:30 · 12:00 · 16:15 · 17:30 · 18:30",
+    "Orihuela Costa (hasta cerca de Torrevieja): 09:00 · 10:30 · 12:00 · 13:30 · 15:30 · 16:30 · 18:00"
+  ]},
+  "ELDA":{avisos:["CIERRE A LAS 19:30 · REPARTO HASTA 20:00 SOLO FEU VERT"],repartos:[
+    "Elda: 13:30 · 16:00 · SOLO reparto al pueblo",
+    "Monóvar: 09:00 · 10:00 · 11:00 · 12:30 · 16:00 · 17:00 · 18:00",
+    "Pinoso: 08:15 · 10:00 · 11:45 · 15:45 · 18:00",
+    "Sax y Salinas: 09:00 · 10:30 · 12:00 · 16:00 · 18:00"
+  ]},
+  "ELCHE CARRUS":{avisos:["CERRADO AL PÚBLICO DE 13:30 A 16:00","CIERRE POR LA NOCHE A LAS 19:30"],repartos:[
+    "Torrellano: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 12:50 · 16:00 · 17:00 · 18:00 · 18:50",
+    "Altet: 09:00 · 10:30 · 12:00 · 16:30 · 18:00",
+    "Soldad / Rep. Torrellano / Ilicitana: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 12:50 · 16:00 · 17:00 · 18:00 · 18:50 (SOLO ILICITANA) · SOLO CLIENTES 5548 + 4472 + 10392",
+    "Crevillente: 08:45 · 10:00 · 11:15 · 12:30 · 16:30 · 18:00",
+    "Catral / Dolores / Almoradí: 09:00 · 10:30 · 12:00 · 16:15 · 18:00",
+    "Polígono de Torrellano: 14:20",
+    "(Reparto a mediodía solo por Elche.)"
+  ]},
+  "ORIHUELA":{avisos:["HORARIO DE 08:30 A 13:30 Y DE 16:00 A 19:30"],repartos:[
+    "Redován: 08:30 · 09:15 · 10:30 · 11:45 · 12:30 · 16:15 · 17:30 · 18:45",
+    "Cox / Callosa: 08:30 · 09:15 · 10:30 · 12:30 · 16:15 · 17:30 · 18:45",
+    "Albatera / San Isidro: 08:30 · 09:15 · 10:45 · 12:30 · 16:15 · 17:30 · 18:45",
+    "Bigastro / Jacarilla: 08:30 · 09:15 · 10:45 · 12:30 · 16:10 · 17:30 · 18:45",
+    "Torremendo: 09:15 · 12:30 · 16:10",
+    "Beniel / Desamparados: 09:15 · 10:30 · 12:30 · 16:15 · 17:30 · 18:45",
+    "Abanilla / Santomera: 09:15 · 10:45 · 12:00 · 16:15 · 18:00",
+    "Fortuna: 09:15 · 12:00 · 16:15 · 18:00",
+    "Benejúzar: 08:30 · 09:15 · 10:30 · 11:45 · 12:30 · 16:15 · 17:30 · 18:45"
+  ]},
+  "ASPE":{avisos:["CIERRA A LAS 19:00"],repartos:[
+    "Novelda: 08:45 · 09:15 · 10:00 · 11:00 · 12:00 · 13:00 · 16:00 · 17:00 · 18:00",
+    "Monforte: 09:00 · 10:00 · 11:00 · 13:00 · 16:00 · 17:00 · 18:15",
+    "Hondón y Romana: 08:45 · 10:00 · 11:00 · 12:00 · 15:45 · 17:00 · 18:00"
+  ]}
+  // Ejemplo: "ASPE":{avisos:[],repartos:["Reparto: 09:00 y 12:30"]}
+};
+
+// Alertas de UN DÍA (festivos, incidencias...): se muestran en rojo solo ese día y solo si la tienda está seleccionada.
+// 'hasta' (opcional): hora a la que la alerta se quita sola ese mismo día, ej. hasta:"20:00".
+// 'visibleHasta' (opcional): último día que se muestra, si dura más de un día (la fecha del título sigue siendo 'fecha'), ej. visibleHasta:"2026-11-16".
+// 'color' (opcional): "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
+// 'desde' (opcional): fecha desde la que se muestra como recordatorio antes del día, ej. desde:"2026-10-29".
+// Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
+const DAY_ALERTS=[
+  {fecha:"2026-10-22",hasta:"20:00",tiendas:["CALPE"],titulo:"HOY FESTIVO LOCAL EN CALPE",lineas:[
+    "Tienda a puerta cerrada.",
+    "El reparto sigue normal en las rutas de fuera de Calpe.",
+    "En Calpe solo hay 1 repartidor.",
+    "Hoy cierran a las 18:00."
+  ]},
+  {fecha:"2026-11-02",desde:"2026-10-29",hasta:"20:00",tiendas:["ALMANSA","VILLENA","ALBACETE","VILLARROBLEDO","LA RODA","HELLIN","CUENCA","TARANCON"],titulo:"FESTIVO EN ALMANSA EL LUNES",lineas:[
+    "Almansa cierra por festivo.",
+    "Las llamadas y los AD360 se desvían a Villena."
+  ]},
+  {fecha:"2026-11-26",visibleHasta:"2027-12-31",tiendas:["ELCHE INCA"],titulo:"ATT A TIENDA INCA: NO MANDAR PARTICULARES NI CONTADOS",lineas:[
+    "NO SE ATIENDEN PARTICULARES. MOTIVO: NO HAY CAJA AÚN.",
+    "NO MANDAR A NADIE A RECOGER MATERIAL.",
+    "TELÉFONO DE CONTACTO: JOSÉ MANUEL PRIETO · 622 499 385",
+    "TELÉFONO DE CONTACTO: ALBERTO DE LA HOZ · 661 955 865"
+  ]},
+  {fecha:"2026-11-10",visibleHasta:"2026-11-17",color:"verde",icono:"📱",tiendas:["ELCHE INCA"],titulo:"WHATSAPP DE TIENDA 663 042 900",lineas:[
+    "TELÉFONO DE CONTACTO: JOSÉ MANUEL PRIETO · 622 499 385"
+  ]}
+];
+
+// 4) Cruces/tramos: [ruta, origen, destino, salida, llegada, hora_pedido]
+// Ej: ["R01","TIENDA A","TIENDA B","08:00","09:00","07:45"]
+// 7º campo OPCIONAL: hora de corte del TRANSELEVADOR (se muestra aparte de la hora de pedido), ej. [...,"07:45","13:55"]
+const LEGS=[
+// RUTA 01: 00 -> ALICANTE -> ALICANTE NORTE -> ALICANTE -> 00
+["R01","ATALAYAS","ALICANTE","07:30","08:05","07:30"],["R01","ALICANTE","ALICANTE NORTE","08:05","08:45","19:30 D/A"],["R01","ALICANTE NORTE","ALICANTE","08:45","09:45","08:35"],["R01","ALICANTE","ATALAYAS","09:45","10:00","09:30"],
+["R01","ATALAYAS","ALICANTE","10:50","11:15","10:50"],["R01","ALICANTE","ALICANTE NORTE","11:15","11:50","11:00"],["R01","ALICANTE NORTE","ALICANTE","11:50","12:45","11:40"],["R01","ALICANTE","ATALAYAS","12:45","13:00","12:30"],
+["R01","ATALAYAS","ALICANTE","14:30","15:00","14:20","13:55"],["R01","ALICANTE","ALICANTE NORTE","15:30","16:00","13:50"],["R01","ALICANTE NORTE","ALICANTE","16:00","16:45","13:50"],["R01","ALICANTE","ATALAYAS","16:45","17:00","16:25"],
+// RUTA 02: 00 -> SAN VICENTE -> MUCHAMIEL -> SAN VICENTE -> 00 (en el 2.º viaje no hay vuelta por SAN VICENTE)
+["R02","ATALAYAS","SAN VICENTE","07:00","07:40","07:00"],["R02","SAN VICENTE","MUCHAMIEL","07:40","08:30","19:30 D/A"],["R02","MUCHAMIEL","SAN VICENTE","08:30","09:30","08:20"],["R02","SAN VICENTE","ATALAYAS","09:30","10:00","09:15"],
+["R02","ATALAYAS","SAN VICENTE","10:30","10:30","10:30"],["R02","SAN VICENTE","MUCHAMIEL","10:30","11:30","10:25"],["R02","MUCHAMIEL","ATALAYAS","11:30","11:45","11:15"],
+["R02","ATALAYAS","SAN VICENTE","14:30","15:00","14:20","13:55"],["R02","SAN VICENTE","MUCHAMIEL","15:20","16:00","13:15"],["R02","MUCHAMIEL","SAN VICENTE","16:00","16:20","13:15"],["R02","SAN VICENTE","ATALAYAS","16:20","17:00","16:15"],
+// RUTA 03: 00 -> TORREVIEJA -> 00
+["R03","ATALAYAS","TORREVIEJA","07:00","08:20","07:00"],["R03","TORREVIEJA","ATALAYAS","08:20","09:40","08:15"],
+["R03","ATALAYAS","TORREVIEJA","10:30","11:40","10:30"],["R03","TORREVIEJA","ATALAYAS","11:40","12:40","11:30"],
+["R03","ATALAYAS","TORREVIEJA","14:00","15:15","14:50"],["R03","TORREVIEJA","ATALAYAS","15:15","16:40","13:15"],
+// RUTA 03 BIS: circuito cerrado 22 HORADADA <-> 04 TORREVIEJA (se conecta con 00 a través de 04)
+["R03B","HORADADA","TORREVIEJA","08:00","08:15","19:15 D/A"],["R03B","TORREVIEJA","HORADADA","08:15","09:10","08:10"],
+["R03B","HORADADA","TORREVIEJA","10:30","11:00","10:15"],["R03B","TORREVIEJA","HORADADA","11:00","11:30","10:50"],
+["R03B","HORADADA","TORREVIEJA","15:00","15:10","13:15"],["R03B","TORREVIEJA","HORADADA","15:10","16:00","13:15"],
+// RUTA 04: 00 -> 11 ELCHE CARRUS -> 29 ELCHE INCA -> 00  (desde nov 2026 el 14 ELCHE SECTOR desaparece; el 29 está a 200 m del 11, unos 10 min después)
+["R04","ATALAYAS","ELCHE CARRUS","07:00","07:20","07:00"],["R04","ELCHE CARRUS","ELCHE INCA","07:20","07:30","19:15 D/A"],["R04","ELCHE INCA","ATALAYAS","07:30","09:15","19:00 D/A"],
+["R04","ATALAYAS","ELCHE CARRUS","10:30","10:50","10:30"],["R04","ELCHE CARRUS","ELCHE INCA","10:50","11:00","10:45"],["R04","ELCHE INCA","ATALAYAS","11:00","12:15","10:30"],
+["R04","ATALAYAS","ELCHE CARRUS","14:00","14:30","14:00"],["R04","ELCHE CARRUS","ELCHE INCA","14:30","14:40","14:00"],["R04","ELCHE INCA","ATALAYAS","14:40","15:15","14:00"],
+// (Antes: R04 pasaba por 14 ELCHE SECTOR y existía la R04 BIS cerrada 11 <-> 14. Se retiran al desaparecer el 14.)
+
+// RUTA 05: 00 -> 06 ORIHUELA -> 00
+["R05","ATALAYAS","ORIHUELA","07:00","08:50","07:00"],["R05","ORIHUELA","ATALAYAS","08:50","09:30","08:40"],
+["R05","ATALAYAS","ORIHUELA","10:30","11:45","10:30"],["R05","ORIHUELA","ATALAYAS","11:45","12:30","11:30"],
+["R05","ATALAYAS","ORIHUELA","14:00","15:45","14:00"],["R05","ORIHUELA","ATALAYAS","15:45","16:40","13:30"],
+// RUTA 06: 00 -> 15 ONDARA -> 00
+["R06","ATALAYAS","ONDARA","06:00","07:20","06:00"],["R06","ONDARA","ATALAYAS","07:20","09:15","19:15 D/A"],
+// RUTA 07: 00 -> 17 ALMANSA -> 08 ALBACETE -> 17 ALMANSA -> 00
+["R07","ATALAYAS","ALMANSA","04:15","05:30","04:15"],["R07","ALMANSA","ALBACETE","05:30","07:15","19:15 D/A"],["R07","ALBACETE","ALMANSA","07:15","08:25","19:15 D/A"],["R07","ALMANSA","ATALAYAS","08:25","10:15","19:15 D/A"],
+["R07","ATALAYAS","ALMANSA","13:20","14:20","13:20"],["R07","ALMANSA","ALBACETE","14:20","15:25","13:30"],["R07","ALBACETE","ALMANSA","15:25","16:15","13:30"],["R07","ALMANSA","ATALAYAS","16:15","17:30","13:15"],
+// RUTA 08: 00 -> 30 IBI -> 07 ALCOY -> 30 IBI -> 00 (el viaje de las 10:30 no sube a ALCOY: "BAJA A IBI"; ALCOY sale 10:30 -> IBI 10:50 y enlaza con IBI 11:25 -> 00)
+["R08","ATALAYAS","IBI","07:15","08:00","07:15"],["R08","IBI","ALCOY","08:00","08:50","19:20 D/A"],["R08","ALCOY","IBI","08:50","09:15","08:40"],["R08","IBI","ATALAYAS","09:15","09:30","09:00"],
+["R08","ATALAYAS","IBI","10:30","11:25","10:30"],["R08","IBI","ATALAYAS","11:25","11:40","10:55"],["R08","ALCOY","IBI","10:30","10:50","10:28"],
+["R08","ATALAYAS","IBI","14:00","14:45","14:00"],["R08","IBI","ALCOY","14:45","15:45","13:15"],["R08","ALCOY","IBI","15:45","16:15","13:15"],["R08","IBI","ATALAYAS","16:15","16:40","16:05"],
+// RUTA 09: 00 -> 24 ASPE -> 09 ELDA -> 05 VILLENA -> 00
+["R09","ATALAYAS","ASPE","05:40","06:20","05:40"],["R09","ASPE","ELDA","06:20","06:50","18:45 D/A"],["R09","ELDA","VILLENA","06:50","08:15","19:15 D/A"],["R09","VILLENA","ATALAYAS","08:15","09:00","19:30 D/A"],
+["R09","ATALAYAS","ASPE","10:30","11:00","10:30"],["R09","ASPE","ELDA","11:00","11:25","10:30"],["R09","ELDA","VILLENA","11:25","11:55","10:45"],["R09","VILLENA","ATALAYAS","11:55","12:10","11:30"],
+["R09","ATALAYAS","ASPE","13:20","13:45","13:20"],["R09","ASPE","ELDA","13:45","14:15","13:30"],["R09","ELDA","VILLENA","14:15","15:00","13:45"],["R09","VILLENA","ATALAYAS","15:00","16:00","13:15"],
+// RUTA 10: 00 -> 03 BENIDORM -> 21 CALPE (-> 15 ONDARA -> 03 BENIDORM -> 00 solo en el viaje de la tarde; las X no se cargan)
+["R10","ATALAYAS","BENIDORM","05:45","06:40","05:45"],["R10","BENIDORM","CALPE","06:40","07:40","19:15 D/A"],["R10","CALPE","ATALAYAS","07:40","09:15","19:15 D/A"],
+["R10","ATALAYAS","BENIDORM","10:30","11:10","10:30"],["R10","BENIDORM","CALPE","11:10","12:15","11:00"],
+["R10","ATALAYAS","BENIDORM","13:20","14:05","13:20"],["R10","BENIDORM","CALPE","14:05","14:35","13:30"],["R10","CALPE","ONDARA","14:35","15:15","13:30"],["R10","ONDARA","BENIDORM","18:10","19:05","18:00"],["R10","BENIDORM","ATALAYAS","19:30","20:30","19:00"],
+// RUTA 10B: salidas directas 03 BENIDORM -> 00 (la de las 12:30 llega normalmente 13:30 pero a veces se retrasa: se carga 14:00)
+["R10B","BENIDORM","ATALAYAS","08:30","09:20","08:15"],
+["R10B","BENIDORM","ATALAYAS","12:30","14:00","12:20"],
+// RUTA 11: 28 HELLIN <-> 08 ALBACETE (la 28 solo conecta con la 08; horario hablado con la tienda el 12/11/2026: 28->08 sale 14:00 (corte 13:30) llega 14:45; 08->28 sale 15:30 llega 16:15; 28->08 sale 17:00 (corte 16:50) llega 17:45). Desde 08 se sigue a 00 con sus salidas de Albacete.
+["R11","HELLIN","ALBACETE","14:00","14:45","13:30"],["R11","ALBACETE","HELLIN","15:30","16:15","15:20"],["R11","ALBACETE","ATALAYAS","15:30","17:00","13:30"],
+["R11","HELLIN","ALBACETE","17:00","17:45","16:50"],["R11","ALBACETE","ATALAYAS","18:00","10:15 D/S","19:15"],
+// RUTA 12: 19 VILLARROBLEDO -> 08 ALBACETE (solo ese sentido; Albacete es la conexión con 00)
+["R12","VILLARROBLEDO","ALBACETE","11:15","12:00","11:00"],["R12","VILLARROBLEDO","ALBACETE","17:15","18:00","17:00"],
+// RUTA 13: 27 LA RODA -> 19 VILLARROBLEDO (solo ese sentido; enlaza únicamente con Villarrobledo)
+["R13","LA RODA","VILLARROBLEDO","10:15","10:40","10:00"],["R13","LA RODA","VILLARROBLEDO","16:15","16:50","13:15"],
+// RUTA 14: 18 CUENCA -> 08 ALBACETE (solo ese sentido)
+["R14","CUENCA","ALBACETE","09:45","12:00","09:30"],["R14","CUENCA","ALBACETE","17:15","18:30","17:00"],
+// RUTA 15: 20 TARANCON -> 08 ALBACETE (solo ese sentido)
+["R15","TARANCON","ALBACETE","11:30","19:00","11:25"],["R15","TARANCON","ALBACETE","18:30","11:30 D/S","18:25"],
+// RUTA 16: 26 DENIA -> 15 ONDARA (solo ese sentido)
+["R16","DENIA","ONDARA","11:50","12:00","11:45"],["R16","DENIA","ONDARA","17:35","17:45","17:30"],
+// RUTA 17: 25 JÁVEA <-> 15 ONDARA (circuito cerrado; la conexión con 00 es a través de Ondara)
+["R17","JAVEA","ONDARA","11:15","11:35","11:00"],["R17","ONDARA","JAVEA","11:35","11:55","11:25"],
+["R17","JAVEA","ONDARA","15:00","15:20","14:45"],["R17","ONDARA","JAVEA","15:20","15:40","13:20"],
+["R17","JAVEA","ONDARA","17:00","17:20","16:50"],["R17","ONDARA","JAVEA","17:20","17:30","17:10"],
+// RUTA 18: 00 <-> 23 VILLAJOYOSA (pedido 5 min antes de la salida)
+["R18","ATALAYAS","VILLAJOYOSA","06:45","07:30","06:40"],["R18","ATALAYAS","VILLAJOYOSA","10:30","11:15","10:25"],
+["R18","VILLAJOYOSA","ATALAYAS","08:30","09:15","08:25"],["R18","VILLAJOYOSA","ATALAYAS","12:45","13:30","12:40"],
+// RUTA 19: circuito 23 VILLAJOYOSA <-> 03 BENIDORM. Entre ellos solo valen estos servicios directos; hacia/desde 00 y el resto se enlaza por 00 y por 03 (la vuelta sale de 03 al llegar; pedido 5 min antes de la salida)
+["R19","VILLAJOYOSA","BENIDORM","12:00","12:45","11:55"],["R19","BENIDORM","VILLAJOYOSA","12:45","13:20","12:40"],
+["R19","VILLAJOYOSA","BENIDORM","16:30","16:50","16:25"],["R19","BENIDORM","VILLAJOYOSA","16:50","17:30","16:45"]
+];
+// NORMA para TODAS las salidas de 00 ATALAYAS: hora de pedido = 10 min antes de la salida; corte del TRANSELEVADOR = 30 min antes.
+// (Si un tramo ya trae su corte de transelevador escrito a mano, se respeta. Las salidas antes de las 08:00 también lo llevan.)
+LEGS.forEach(e=>{if(e[1]==='ATALAYAS'){const d=min(e[3]);e[5]=fmt(d-10);if(!e[6])e[6]=fmt(d-30)}});
+
+// ============================================================
+// LÓGICA (no hace falta tocar)
+// ============================================================
+// Rutas exclusivas: sus tramos no se usan para enlazar con otras tiendas, solo entre sus dos almacenes
+const EXCLUSIVE_ROUTES=new Set(["R04B"]);
+// 11 ELCHE CARRUS <-> 29 ELCHE INCA: están a 300 m y tienen CRUCES CONTINUOS cada media hora, sin horario propio.
+// Entre ellas no se muestran horarios; para enlazar con el resto se generan cruces cada 30 min (07:00 a 19:00, 5 min de trayecto) que solo usa el motor.
+const CRUCE=['ELCHE CARRUS','ELCHE INCA'];
+const CROSS=[];for(let m=7*60;m<=19*60;m+=30){const a=fmt(m),b=fmt(m+5);CROSS.push(['RX',CRUCE[0],CRUCE[1],a,b,a]);CROSS.push(['RX',CRUCE[1],CRUCE[0],a,b,a])}
+const LEGS_GEN=LEGS.filter(e=>!EXCLUSIVE_ROUTES.has(e[0])&&!(e[0]==='R04'&&e[1]===CRUCE[0]&&e[2]===CRUCE[1])).concat(CROSS);
+let origin="",destination="";
+function min(s){let m=String(s).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
+// Norma: cualquier hora de pedido a partir de las 19:15 se muestra como 19:15 (conserva el D/A)
+// Norma 2: si la salida es antes de las 08:00, la hora de corte es 19:15 del día anterior (19:15 D/A)
+function pedidoText(t,dep){if(/D\/A/.test(String(t))&&min(t)<=19*60+15)return String(t).replace(/(\d{1,2}):(\d{2})/,m=>fmt(min(m)));if(dep!==undefined&&((dep%1440)+1440)%1440<8*60)return '19:15 D/A';return String(t).replace(/(\d{1,2}):(\d{2})/,(m)=>min(m)>19*60+15?'19:15':m)}
+// Instante (minutos absolutos desde las 00:00 de hoy) hasta el que se puede pedir un viaje: manda la hora de PEDIDO/corte, no la de salida
+function cutoffAbs(t,dep){const base=Math.floor(dep/1440)*1440,dm=dep-base,txt=String(t),da=/D\/A/.test(txt),m0=min(txt),LIM=19*60+15;
+  if(dm<8*60)return base-1440+((da&&m0<=LIM)?m0:LIM);
+  return (da?base-1440:base)+Math.min(m0,LIM)}
+// Corte del transelevador (solo salidas de 00 que lo llevan): se avisa aparte y se marca si ya ha pasado hoy
+function trText(x){if(!x.tr)return '';const hoy=x.dep<1440,pasado=hoy&&nowMin()>min(x.tr);return '<span class="trn'+(pasado?' trn-no':'')+'">✂️ CORTE TRANSELEVADOR '+x.tr+(pasado?' · YA PASADO':'')+'</span>'}
+function fmt(x){x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")}
+function edge(e, earliest){const dep=min(e[3]),arr=min(e[4]);let base=Math.floor(earliest/1440)*1440;let depAbs=base+dep;if(depAbs<earliest)depAbs+=1440;let dur=((arr-dep)+1440)%1440;let arrAbs=depAbs+dur; if(String(e[4]).includes("D/S")) arrAbs=Math.max(arrAbs,depAbs)+0; return {dep:depAbs,arr:arrAbs,edge:e}}
+function findEarliest(from,to,start,firstLeg){
+  const dist={}; const prev={}; const used=new Set(); STORES.forEach(s=>dist[s]=Infinity);
+  dist[from]=start;
+  while(true){let u=null,b=Infinity;for(const s of STORES){if(!used.has(s)&&dist[s]<b){b=dist[s];u=s}}if(u===null||u===to)break;used.add(u);
+    for(const e of LEGS_GEN){if(e[1]!==u)continue; if(firstLeg && e!==firstLeg)continue; const z=edge(e,dist[u]); if(z.dep<dist[u])continue; if(z.arr<dist[e[2]]){dist[e[2]]=z.arr;prev[e[2]]={store:u,edge:e,dep:z.dep,arr:z.arr}}}
+    if(firstLeg) firstLeg=null;
+  }
+  if(from===to)return {legs:[],arr:start}; if(!prev[to])return null;
+  const legs=[];let cur=to;while(cur!==from){const p=prev[cur];if(!p)return null;legs.unshift(p);cur=p.store}return {legs,arr:dist[to]};
+}
+function enumerate(from,to){
+  if(from===to)return {same:true,paths:[]};
+  // Circuitos cerrados: entre esos dos almacenes solo valen servicios directos (sin desvíos por 00)
+  const pair=(x,y)=>(from===x&&to===y)||(from===y&&to===x);
+  const closedRoutes=pair('HORADADA','TORREVIEJA')?['R03B']:pair('VILLAJOYOSA','BENIDORM')?['R19']:pair('JAVEA','ONDARA')?['R17']:null;
+  const closed=!!closedRoutes;
+  const pool=closed?LEGS.filter(e=>closedRoutes.includes(e[0])):LEGS_GEN;
+  const firsts=pool.filter(e=>e[1]===from).sort((a,b)=>min(a[3])-min(b[3]));
+  const byDeparture=new Map();
+  for(const f of firsts){
+    const dep=min(f[3]);
+    if(closed){if(f[2]!==to)continue;let arr=min(f[4]);if(arr<dep)arr+=1440;byDeparture.set(dep,{legs:[{store:from,edge:f,dep,arr}],arr});continue}
+    const p=findEarliest(from,to,dep,f);
+    if(!p)continue;
+    const d=p.legs[0].dep, prev=byDeparture.get(d);
+    if(!prev||p.legs.length<prev.legs.length)byDeparture.set(d,p);
+  }
+  const list=[...byDeparture.values()].sort((a,b)=>a.legs[0].dep-b.legs[0].dep);
+  const arrOf=p=>p.legs[p.legs.length-1].arr;
+  // Se descartan los viajes que salen antes pero llegan más tarde que otro viaje posterior (no tienen sentido)
+  return {same:false,paths:list.filter(p=>!list.some(q=>q!==p&&q.legs[0].dep>=p.legs[0].dep&&(arrOf(q)<arrOf(p)||(p.legs[0].edge[0]==='RX'&&q.legs[0].dep>p.legs[0].dep&&arrOf(q)<=arrOf(p)))))};
+}
+function chainText(p){return p.legs.map(x=>fmt(x.dep)+(Math.floor(x.dep/1440)>0?" D/S":"")+" → "+fmt(x.arr)+(Math.floor(x.arr/1440)>0?" D/S":"")).join("  |  ")}
+function routeText(p){return p.legs.map(x=>DISPLAY_NAMES[x.edge[1]]||x.edge[1]).concat(DISPLAY_NAMES[p.legs[p.legs.length-1].edge[2]]||p.legs[p.legs.length-1].edge[2]).join(" → ")}
+function calc(){renderBefore();const out=document.querySelector('#result'); if(!origin||!destination){out.innerHTML='';return} if(origin===destination){out.innerHTML='<div class="result"><div class="big">Mismo almacén.</div></div>';return}
+  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){out.innerHTML='<div class="result"><div class="big">'+(DISPLAY_NAMES[origin]||origin)+' → '+(DISPLAY_NAMES[destination]||destination)+'</div><div class="steps"><div class="step ok first"><b>🔁 CRUCES CONTINUOS CADA 30 MIN</b><div class="trip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div><span class="lbl">HORARIO</span><span class="val">SIN HORARIO</span></div></div></div></div></div>';return}
+  const r=enumerate(origin,destination); if(!r.paths.length){out.innerHTML='<div class="result"><div class="big">🔴 Sin cadena encontrada</div><div class="incident">No hay un servicio directo o una cadena válida con los horarios cargados.</div></div>';return}
+  let s='<div class="result"><div class="big">'+(DISPLAY_NAMES[origin]||origin)+' → '+(DISPLAY_NAMES[destination]||destination)+'</div><div class="steps">';
+  const now=nowMin();
+  const dsf=x=>{const n=Math.floor(x/1440);return n<=0?'':n===1?' D/S':' +'+n+'D'};
+  const items=r.paths.map(p=>{const f=p.legs[0],l=p.legs[p.legs.length-1];return {pedido:f.edge[5],tr:f.edge[6]||'',dep:f.dep,arr:l.arr,past:f.dep<now||cutoffAbs(f.edge[5],f.dep)<now,next:false}});
+  // Si ya han pasado todos los viajes de hoy, el primero pasa a mañana en verde (sustituye al de hoy, para que no salga repetido)
+  if(items.length&&items.every(x=>x.past)){const b=items.shift();items.push({pedido:b.pedido,tr:b.tr,dep:b.dep+1440,arr:b.arr+1440,past:false,next:true})}
+  // Primero los disponibles (el más próximo resaltado) y al final los ya pasados
+  items.sort((a,b)=>(a.past-b.past)||(a.dep-b.dep));
+  const firstIdx=items.findIndex(x=>!x.past);
+  items.forEach((x,i)=>{const first=i===firstIdx;s+='<div class="step '+(x.past?'past':'ok')+(first?' first':'')+'"><b>Viaje '+(i+1)+'</b><span class="tag">'+(x.past?'YA PASADO':(first?'PRÓXIMO':'DISPONIBLE')+(x.next?' · MAÑANA':''))+'</span><div class="trip"><div><span class="lbl">H. PEDIDO</span><span class="val">'+pedidoText(x.pedido,x.dep)+'</span>'+trText(x)+'</div><div><span class="lbl">SALIDA</span><span class="val">'+fmt(x.dep)+dsf(x.dep)+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+fmt(x.arr)+dsf(x.arr)+'</span></div></div></div>'});
+  s+='</div></div>';out.innerHTML=s;
+}
+function buttons(id,type){const box=document.querySelector(id);if(!STORES.length){box.innerHTML='<div class="small">Sin tiendas cargadas.</div>';return}[...STORES].sort((a,b)=>(DISPLAY_NAMES[a]||a).localeCompare(DISPLAY_NAMES[b]||b,'es',{numeric:true})).forEach(s=>{const b=document.createElement('button');b.type='button';b.dataset.store=s;b.textContent=DISPLAY_NAMES[s]||s;b.onclick=()=>{if(type==='o')origin=s;else destination=s;mark();calc();renderStoreAlerts();contarConsulta()};box.appendChild(b)})}
+function mark(){document.querySelectorAll('#orig button').forEach(b=>b.classList.toggle('selected',b.dataset.store===origin));document.querySelectorAll('#dest button').forEach(b=>b.classList.toggle('selected',b.dataset.store===destination))}
+let lastMin=-1;
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function clock(){const n=nowMin();document.querySelector('#clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(n!==lastMin){lastMin=n;calc();renderStoreAlerts()}}
+// Almacenes que van ANTES del destino en su ruta (cadenas de cada ruta: viaje a viaje)
+const CHAINS=(()=>{const out={},cur={};LEGS.forEach(e=>{const r=e[0];let c=cur[r];if(!c||c[c.length-1]!==e[1]){c=cur[r]=[e[1]];(out[r]=out[r]||[]).push(c)}c.push(e[2]);if(e[2]===c[0])cur[r]=null});return out})();
+function beforeOf(D){const res={};Object.keys(CHAINS).forEach(r=>CHAINS[r].forEach(c=>c.forEach((st,i)=>{if(st===D)c.slice(0,i).forEach(x=>{if(x!==D){(res[x]=res[x]||new Set()).add(r)}})})));return res}
+function routeLabel(r){return r.replace(/^R(\d+)B$/,'R$1 BIS')}
+function dayTag(x){const n=Math.floor(x/1440);return n<=0?'':n===1?' D/S':' +'+n+'D'}
+function renderBefore(){const box=document.querySelector('#before');if(!destination){box.innerHTML='';return}
+  const m=beforeOf(destination),now=nowMin(),items=[];
+  Object.keys(m).forEach(st=>{const ps=enumerate(st,destination).paths;let arr=null;
+    if(ps.length){let p=ps.find(q=>q.legs[0].dep>=now),add=0;if(!p){p=ps[0];add=1440}arr=p.legs[p.legs.length-1].arr+add}
+    items.push({st,rs:[...m[st]].map(routeLabel).join(' · '),arr})});
+  if(!items.length){box.innerHTML='';return}
+  items.sort((a,b)=>((a.arr===null)-(b.arr===null))||(a.arr-b.arr));
+  box.innerHTML='<div class="before"><h3>Antes de '+(DISPLAY_NAMES[destination]||destination)+' en su ruta · el que llega antes, primero</h3><div class="chips">'+items.map((x,i)=>'<button type="button" class="chip'+(i===0&&x.arr!==null?' best':'')+'" data-store="'+x.st+'">'+(DISPLAY_NAMES[x.st]||x.st)+'<span>'+(x.arr===null?'sin enlace directo':'llega '+fmt(x.arr)+dayTag(x.arr))+' · '+x.rs+'</span></button>').join('')+'</div></div>';
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{origin=b.dataset.store;mark();calc();renderStoreAlerts()})}
+// Agrupa los repartos que tienen EXACTAMENTE el mismo horario en una sola línea ("Banyeres / Benejama: ...") y ordena alfabéticamente
+function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivity:'base'});const m=new Map();
+  list.forEach(r=>{const k=r.indexOf(': ');if(k<0){m.set('\u0000'+r,{n:[r],t:null});return}const nm=r.slice(0,k),t=r.slice(k+2);if(!m.has(t))m.set(t,{n:[],t});m.get(t).n.push(nm)});
+  return [...m.values()].map(g=>{g.n.sort(cmp);return g.t===null?g.n[0]:g.n.join(' / ')+': '+g.t}).sort(cmp)}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderStoreAlerts(){
+  const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
+  sel.forEach(st=>{
+    const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&a.tiendas.includes(st)});
+    day.forEach(a=>{h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+' '+a.fecha.split('-').reverse().join('/')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
+    const i=STORE_INFO[st];if(!i)return;
+    const av=day.length?[]:(i.avisos||[]);
+    const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
+    if(!av.length&&!rp.length)return;
+    h+='<div class="storebox"><div class="'+(av.length?'warn':'info')+'"><div class="nm">'+(DISPLAY_NAMES[st]||st)+'</div>'+av.map(a=>'<div class="ln">⚠️ '+a+'</div>').join('')+rp.map(r=>r.startsWith('(')?'<div class="ln small">'+r+'</div>':'<div class="ln">🚚 '+r+'</div>').join('')+'</div></div>'});
+  document.querySelector('#store-alerts').innerHTML=h}
+// Contadores (servicio gratuito, solo números): consultas totales y conectados en los últimos 5 minutos
+const CNT='https://abacus.jasoncameron.dev',NS='adserca-traspasos-alicante';
+let nConsultas=null,nConectados=null;
+function pintarStats(){const el=document.getElementById('stats');if(!el)return;const p=[];
+  if(nConsultas!=null)p.push('🔎 '+nConsultas.toLocaleString('es-ES')+' consultas');
+  if(nConectados!=null)p.push('🟢 '+nConectados+' conectado'+(nConectados===1?'':'s'));
+  el.textContent=p.join(' · ')}
+try{const c=+localStorage.getItem('consultasMax-traspasos')||0;if(c){nConsultas=c;pintarStats()}}catch(e){}
+async function contador(accion,clave){try{const r=await fetch(CNT+'/'+accion+'/'+NS+'/'+clave,{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return(typeof j.value==='number')?j.value:null}catch(e){return null}}
+async function presencia(){const t=Math.floor(Date.now()/300000),clave='online-'+t;let marcado='';try{marcado=sessionStorage.getItem('presencia')||''}catch(e){}
+  if(marcado!==clave){await contador('hit',clave);try{sessionStorage.setItem('presencia',clave)}catch(e){}}
+  const a=await contador('get',clave),b=await contador('get','online-'+(t-1));if(a!=null){nConectados=Math.max(a,b||0,1);pintarStats()}}
+function guardarConsultas(v){try{const prev=+localStorage.getItem('consultasMax-traspasos')||0;if(v>prev)localStorage.setItem('consultasMax-traspasos',v);return Math.max(v,prev)}catch(e){return v}}
+contador('get','consultas').then(v=>{if(v){nConsultas=guardarConsultas(v);pintarStats()}});
+presencia();setInterval(presencia,60000);
+// Se cuenta una consulta cuando hay origen y destino distintos y la pareja cambia (con 2 s de espera para no contar clics seguidos)
+let ultimaPareja='',tConsulta=null;
+function contarConsulta(){clearTimeout(tConsulta);tConsulta=setTimeout(async()=>{if(!origin||!destination||origin===destination)return;const k=origin+'>'+destination;if(k===ultimaPareja)return;ultimaPareja=k;const n=await contador('hit','consultas');if(n){nConsultas=guardarConsultas(n);pintarStats()}},2000)}
+buttons('#orig','o');buttons('#dest','d');
+// Recupera la selección si la página se ha recargado sola por una versión nueva
+try{const sv=JSON.parse(sessionStorage.getItem('tr_sel')||'null');sessionStorage.removeItem('tr_sel');if(sv){if(STORES.includes(sv.o))origin=sv.o;if(STORES.includes(sv.d))destination=sv.d;mark()}}catch(e){}
+// Auto-actualización: cada 2 min y al volver a la pestaña compara su versión con la publicada; si es distinta, recarga sola conservando origen y destino
+(function(){const cur=document.querySelector('.version-badge').textContent.trim();
+  async function check(){try{const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/class="version-badge">([^<]+)</);
+    if(m&&m[1].trim()!==cur){try{sessionStorage.setItem('tr_sel',JSON.stringify({o:origin,d:destination}))}catch(e){}location.href=base+'?v='+encodeURIComponent(m[1].trim())}}catch(e){}}
+  setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('focus',check)})();
+clock();setInterval(clock,1000);renderStoreAlerts();
+</script>
+</body></html>
