@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.83</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.84</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -375,8 +375,8 @@ function calc(){renderBefore();const out=document.querySelector('#result'); if(!
   const now=nowMin();
   const dsf=x=>{const n=Math.floor(x/1440);return n<=0?'':n===1?' D/S':' +'+n+'D'};
   const items=r.paths.map(p=>{const f=p.legs[0],l=p.legs[p.legs.length-1];return {pedido:f.edge[5],tr:f.edge[6]||'',dep:f.dep,arr:l.arr,past:f.dep<now||cutoffAbs(f.edge[5],f.dep)<now,next:false}});
-  // Si ya han pasado todos los viajes de hoy, el primero pasa a mañana en verde (sustituye al de hoy, para que no salga repetido)
-  if(items.length&&items.every(x=>x.past)){const b=items.shift();items.push({pedido:b.pedido,tr:b.tr,dep:b.dep+1440,arr:b.arr+1440,past:false,next:true})}
+  // Si ya han pasado todos los viajes de hoy, el primero de mañana CUYO CORTE AÚN NO HA PASADO sale en verde (sustituye al de hoy, para que no salga repetido)
+  if(items.length&&items.every(x=>x.past)){let k=-1,best=1e9;items.forEach((x,i)=>{if(cutoffAbs(x.pedido,x.dep+1440)>=now&&x.dep<best){best=x.dep;k=i}});if(k<0)k=0;const b=items.splice(k,1)[0];items.push({pedido:b.pedido,tr:b.tr,dep:b.dep+1440,arr:b.arr+1440,past:false,next:true})}
   // Primero los disponibles (el más próximo resaltado) y al final los ya pasados
   items.sort((a,b)=>(a.past-b.past)||(a.dep-b.dep));
   const firstIdx=items.findIndex(x=>!x.past);
