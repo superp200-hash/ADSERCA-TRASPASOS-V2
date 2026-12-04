@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.81</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.82</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -138,7 +138,7 @@ const STORE_INFO={
     "Jalón: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 14:00 · 15:00 · 16:00 · 17:00"
   ]},
   "BENIDORM":{avisos:["SALIDA 12:30 A 00: LLEGADA 14:00. CON SUERTE LLEGA 13:30, PERO NO ES SEGURO"],repartos:[
-    "La Nucia: 08:15 · 09:30 · 10:45 · 12:00 · 13:15 · 14:15 · 15:30 · 16:30",
+    "La Nucia / Callosa d'en Sarrià: 08:15 · 09:30 · 10:45 · 12:00 · 13:15 · 14:15 · 15:30 · 16:30",
     "Altea: 08:15 · 09:30 · 10:45 · 12:00 · 13:15 · 14:15 · 15:30 · 16:30 · 17:30",
     "Benidorm: 08:15 · 09:30 · 10:30 · 11:30 · 12:30 · 13:30 · 14:30 · 16:00 · 17:30 · 18:15",
     "(Nucia y Altea: hasta las 12:00 salen 2 repartidores; desde las 13:15, 1 repartidor.)"
@@ -309,7 +309,7 @@ const LEGS=[
 ];
 // NORMA para TODAS las salidas de 00 ATALAYAS: hora de pedido = 10 min antes de la salida; corte del TRANSELEVADOR = 30 min antes.
 // (Si un tramo ya trae su corte de transelevador escrito a mano, se respeta. Las salidas antes de las 08:00 también lo llevan.)
-LEGS.forEach(e=>{if(e[1]==='ATALAYAS'){const d=min(e[3]);e[5]=fmt(d-10);if(!e[6])e[6]=fmt(d-30)}});
+LEGS.forEach(e=>{if(e[1]==='ATALAYAS'){const d=min(e[3]);e[5]=fmt(d-10);if(!e[6])e[6]=fmt(d-30);if(d<8*60){e[5]='20:00 D/A';e[6]='20:00 D/A'}}});
 
 // ============================================================
 // LÓGICA (no hace falta tocar)
@@ -325,13 +325,13 @@ let origin="",destination="";
 function min(s){let m=String(s).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
 // Norma: cualquier hora de pedido a partir de las 19:15 se muestra como 19:15 (conserva el D/A)
 // Norma 2: si la salida es antes de las 08:00, la hora de corte es 19:15 del día anterior (19:15 D/A)
-function pedidoText(t,dep){if(/D\/A/.test(String(t))&&min(t)<=19*60+15)return String(t).replace(/(\d{1,2}):(\d{2})/,m=>fmt(min(m)));if(dep!==undefined&&((dep%1440)+1440)%1440<8*60)return '19:15 D/A';return String(t).replace(/(\d{1,2}):(\d{2})/,(m)=>min(m)>19*60+15?'19:15':m)}
+function pedidoText(t,dep){if(/^20:00 D\/A/.test(String(t)))return '20:00 D/A';if(/D\/A/.test(String(t))&&min(t)<=19*60+15)return String(t).replace(/(\d{1,2}):(\d{2})/,m=>fmt(min(m)));if(dep!==undefined&&((dep%1440)+1440)%1440<8*60)return '19:15 D/A';return String(t).replace(/(\d{1,2}):(\d{2})/,(m)=>min(m)>19*60+15?'19:15':m)}
 // Instante (minutos absolutos desde las 00:00 de hoy) hasta el que se puede pedir un viaje: manda la hora de PEDIDO/corte, no la de salida
-function cutoffAbs(t,dep){const base=Math.floor(dep/1440)*1440,dm=dep-base,txt=String(t),da=/D\/A/.test(txt),m0=min(txt),LIM=19*60+15;
+function cutoffAbs(t,dep){const base=Math.floor(dep/1440)*1440,dm=dep-base,txt=String(t),da=/D\/A/.test(txt),m0=min(txt),LIM=/^20:00 D\/A/.test(txt)?20*60:19*60+15;
   if(dm<8*60)return base-1440+((da&&m0<=LIM)?m0:LIM);
   return (da?base-1440:base)+Math.min(m0,LIM)}
 // Corte del transelevador (solo salidas de 00 que lo llevan): se avisa aparte y se marca si ya ha pasado hoy
-function trText(x){if(!x.tr)return '';const hoy=x.dep<1440,pasado=hoy&&nowMin()>min(x.tr);return '<span class="trn'+(pasado?' trn-no':'')+'">✂️ CORTE TRANSELEVADOR '+x.tr+(pasado?' · YA PASADO':'')+'</span>'}
+function trText(x){if(!x.tr)return '';const hoy=x.dep<1440,da=/D\/A/.test(x.tr),pasado=da?(hoy||nowMin()>min(x.tr)):(hoy&&nowMin()>min(x.tr));return '<span class="trn'+(pasado?' trn-no':'')+'">✂️ CORTE TRANSELEVADOR '+x.tr+(pasado?' · YA PASADO':'')+'</span>'}
 function fmt(x){x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")}
 function edge(e, earliest){const dep=min(e[3]),arr=min(e[4]);let base=Math.floor(earliest/1440)*1440;let depAbs=base+dep;if(depAbs<earliest)depAbs+=1440;let dur=((arr-dep)+1440)%1440;let arrAbs=depAbs+dur; if(String(e[4]).includes("D/S")) arrAbs=Math.max(arrAbs,depAbs)+0; return {dep:depAbs,arr:arrAbs,edge:e}}
 function findEarliest(from,to,start,firstLeg){
