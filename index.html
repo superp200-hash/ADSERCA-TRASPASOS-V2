@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.84</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.85</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -331,6 +331,7 @@ function cutoffAbs(t,dep){const base=Math.floor(dep/1440)*1440,dm=dep-base,txt=S
   if(dm<8*60)return base-1440+((da&&m0<=LIM)?m0:LIM);
   return (da?base-1440:base)+Math.min(m0,LIM)}
 // Corte del transelevador (solo salidas de 00 que lo llevan): se avisa aparte y se marca si ya ha pasado hoy
+function hoyTxt(t,x){return x.next?String(t).replace(/D\/A/g,'HOY'):t}
 function trText(x){if(!x.tr)return '';const hoy=x.dep<1440,da=/D\/A/.test(x.tr),pasado=da?(hoy||nowMin()>min(x.tr)):(hoy&&nowMin()>min(x.tr));return '<span class="trn'+(pasado?' trn-no':'')+'">✂️ CORTE TRANSELEVADOR '+x.tr+(pasado?' · YA PASADO':'')+'</span>'}
 function fmt(x){x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")}
 function edge(e, earliest){const dep=min(e[3]),arr=min(e[4]);let base=Math.floor(earliest/1440)*1440;let depAbs=base+dep;if(depAbs<earliest)depAbs+=1440;let dur=((arr-dep)+1440)%1440;let arrAbs=depAbs+dur; if(String(e[4]).includes("D/S")) arrAbs=Math.max(arrAbs,depAbs)+0; return {dep:depAbs,arr:arrAbs,edge:e}}
@@ -380,7 +381,7 @@ function calc(){renderBefore();const out=document.querySelector('#result'); if(!
   // Primero los disponibles (el más próximo resaltado) y al final los ya pasados
   items.sort((a,b)=>(a.past-b.past)||(a.dep-b.dep));
   const firstIdx=items.findIndex(x=>!x.past);
-  items.forEach((x,i)=>{const first=i===firstIdx;s+='<div class="step '+(x.past?'past':'ok')+(first?' first':'')+'"><b>Viaje '+(i+1)+'</b><span class="tag">'+(x.past?'YA PASADO':(first?'PRÓXIMO':'DISPONIBLE')+(x.next?' · MAÑANA':''))+'</span><div class="trip"><div><span class="lbl">H. PEDIDO</span><span class="val">'+pedidoText(x.pedido,x.dep)+'</span>'+trText(x)+'</div><div><span class="lbl">SALIDA</span><span class="val">'+fmt(x.dep)+dsf(x.dep)+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+fmt(x.arr)+dsf(x.arr)+'</span></div></div></div>'});
+  items.forEach((x,i)=>{const first=i===firstIdx;s+='<div class="step '+(x.past?'past':'ok')+(first?' first':'')+'"><b>Viaje '+(i+1)+'</b><span class="tag">'+(x.past?'YA PASADO':(first?'PRÓXIMO':'DISPONIBLE')+(x.next?' · MAÑANA':''))+'</span><div class="trip"><div><span class="lbl">H. PEDIDO</span><span class="val">'+hoyTxt(pedidoText(x.pedido,x.dep),x)+'</span>'+hoyTxt(trText(x),x)+'</div><div><span class="lbl">SALIDA</span><span class="val">'+fmt(x.dep)+dsf(x.dep)+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+fmt(x.arr)+dsf(x.arr)+'</span></div></div></div>'});
   s+='</div></div>';out.innerHTML=s;
 }
 function buttons(id,type){const box=document.querySelector(id);if(!STORES.length){box.innerHTML='<div class="small">Sin tiendas cargadas.</div>';return}[...STORES].sort((a,b)=>(DISPLAY_NAMES[a]||a).localeCompare(DISPLAY_NAMES[b]||b,'es',{numeric:true})).forEach(s=>{const b=document.createElement('button');b.type='button';b.dataset.store=s;{const nm=DISPLAY_NAMES[s]||s,m=nm.match(/^(\d+)\s+(.*)$/);if(m){const sp=document.createElement('span');sp.className='num';sp.textContent=m[1];b.appendChild(sp);b.appendChild(document.createTextNode(m[2]))}else b.textContent=nm}b.onclick=()=>{if(type==='o')origin=s;else destination=s;mark();calc();renderStoreAlerts();contarConsulta()};box.appendChild(b)})}
