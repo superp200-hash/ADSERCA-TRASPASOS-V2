@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.87</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.88</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -205,8 +205,13 @@ const STORE_INFO={
 // 'visibleHasta' (opcional): último día que se muestra, si dura más de un día (la fecha del título sigue siendo 'fecha'), ej. visibleHasta:"2026-11-16".
 // 'color' (opcional): "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
 // 'desde' (opcional): fecha desde la que se muestra como recordatorio antes del día, ej. desde:"2026-10-29".
+// 'tiendas' omitido = todas las tiendas; 'suma:true' = se muestra además del aviso normal de la tienda (no lo sustituye).
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
+  {fecha:"2026-12-11",suma:true,titulo:"00 ATALAYAS: MÁQUINA AVERIADA",lineas:[
+    "TENEMOS UNA MÁQUINA AVERIADA Y ESTAMOS TRABAJANDO EN SU REPARACIÓN.",
+    "LAMENTAMOS LAS MOLESTIAS Y AGRADECEMOS VUESTRA PACIENCIA."
+  ]},
   {fecha:"2026-10-22",hasta:"20:00",tiendas:["CALPE"],titulo:"HOY FESTIVO LOCAL EN CALPE",lineas:[
     "Tienda a puerta cerrada.",
     "El reparto sigue normal en las rutas de fuera de Calpe.",
@@ -409,12 +414,12 @@ function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivit
   return [...m.values()].map(g=>{g.n.sort(cmp);return g.t===null?g.n[0]:g.n.join(' / ')+': '+g.t}).sort(cmp)}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderStoreAlerts(){
-  const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
+  const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';const vistas=new Set();
   sel.forEach(st=>{
-    const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&a.tiendas.includes(st)});
-    day.forEach(a=>{h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span></div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
+    const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&(!a.tiendas||a.tiendas.includes(st))});
+    day.forEach(a=>{if(!a.tiendas){if(vistas.has(a))return;vistas.add(a)}h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span></div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
     const i=STORE_INFO[st];if(!i)return;
-    const av=day.length?[]:(i.avisos||[]);
+    const av=day.some(a=>!a.suma)?[]:(i.avisos||[]);
     const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
     if(!av.length&&!rp.length)return;
     h+='<div class="storebox"><div class="'+(av.length?'warn':'info')+'"><div class="nm">'+(DISPLAY_NAMES[st]||st)+'</div>'+av.map(a=>'<div class="ln">⚠️ '+a+'</div>').join('')+rp.map(r=>r.startsWith('(')?'<div class="ln small">'+r+'</div>':'<div class="ln">🚚 '+r+'</div>').join('')+'</div></div>'});
