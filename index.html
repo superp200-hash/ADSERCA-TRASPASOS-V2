@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.94</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.95</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -130,8 +130,8 @@ const DISPLAY_NAMES={"ATALAYAS":"00 ATALAYAS","ALICANTE":"01 ALICANTE","TORREVIE
 //    avisos:   frases de aviso (ej. horario de cierre)
 //    repartos: líneas con los repartos y sus horarios (ej. "Reparto mañana: 09:00 y 12:30")
 const STORE_INFO={
-  "JAVEA":{avisos:["HORARIO: CIERRA 18:00"],repartos:[]},
-  "ONDARA":{avisos:["HORARIO: CORTA PEDIDOS 18:00"],repartos:[]},
+  "JAVEA":{avisos:["HORARIO: 08:30–18:00"],repartos:[]},
+  "ONDARA":{avisos:["HORARIO: 08:30 · CORTA PEDIDOS 18:00"],repartos:[]},
   "CALPE":{avisos:["HORARIO: 08:30–18:00","MEDIODÍA: ABIERTO"],repartos:[
     "Benissa: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 15:00 · 16:00 · 17:00",
     "Teulada / Moraira: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 15:00 · 16:00 · 17:00",
@@ -174,13 +174,13 @@ const STORE_INFO={
     "San Pedro: 09:00 · 10:30 · 11:30 · 12:00 · 16:15 · 17:30 · 18:30",
     "Orihuela Costa (hasta cerca de Torrevieja): 09:00 · 10:30 · 12:00 · 13:30 · 15:30 · 16:30 · 18:00"
   ]},
-  "ELDA":{avisos:["HORARIO: CIERRE 19:30 · REPARTO HASTA 20:00 SOLO FEU VERT"],repartos:[
+  "ELDA":{avisos:["HORARIO: 08:30–19:30 · REPARTO HASTA 20:00 SOLO FEU VERT"],repartos:[
     "Elda: 13:30 · 16:00 · SOLO reparto al pueblo",
     "Monóvar: 09:00 · 10:00 · 11:00 · 12:30 · 16:00 · 17:00 · 18:00",
     "Pinoso: 08:15 · 10:00 · 11:45 · 15:45 · 18:00",
     "Sax y Salinas: 09:00 · 10:30 · 12:00 · 16:00 · 18:00"
   ]},
-  "ELCHE CARRUS":{avisos:["HORARIO: CIERRE 19:30","MEDIODÍA: CERRADO AL PÚBLICO 13:30–16:00 · REPARTO SOLO ELCHE"],repartos:[
+  "ELCHE CARRUS":{avisos:["HORARIO: 08:30–19:30","MEDIODÍA: CERRADO AL PÚBLICO 13:30–16:00 · REPARTO SOLO ELCHE"],repartos:[
     "Torrellano: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 12:50 · 16:00 · 17:00 · 18:00 · 18:50",
     "Altet: 09:00 · 10:30 · 12:00 · 16:30 · 18:00",
     "Soldad / Rep. Torrellano / Ilicitana: 08:00 · 09:00 · 10:00 · 11:00 · 12:00 · 12:50 · 16:00 · 17:00 · 18:00 · 18:50 (SOLO ILICITANA) · SOLO CLIENTES 5548 + 4472 + 10392",
@@ -199,7 +199,7 @@ const STORE_INFO={
     "Fortuna: 09:15 · 12:00 · 16:15 · 18:00",
     "Benejúzar: 08:30 · 09:15 · 10:30 · 11:45 · 12:30 · 16:15 · 17:30 · 18:45"
   ]},
-  "ASPE":{avisos:["HORARIO: CIERRA 19:00"],repartos:[
+  "ASPE":{avisos:["HORARIO: 08:30–19:00"],repartos:[
     "Novelda: 08:45 · 09:15 · 10:00 · 11:00 · 12:00 · 13:00 · 16:00 · 17:00 · 18:00",
     "Monforte: 09:00 · 10:00 · 11:00 · 13:00 · 16:00 · 17:00 · 18:15",
     "Hondón y Romana: 08:45 · 10:00 · 11:00 · 12:00 · 15:45 · 17:00 · 18:00"
