@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.100</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.101</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -336,7 +336,7 @@ const EXCLUSIVE_ROUTES=new Set(["R04B"]);
 // 11 ELCHE CARRUS <-> 29 ELCHE INCA: están a 300 m y tienen CRUCES CONTINUOS cada media hora, sin horario propio.
 // Entre ellas no se muestran horarios; para enlazar con el resto se generan cruces cada 30 min (07:00 a 19:00, 5 min de trayecto) que solo usa el motor.
 const CRUCE=['ELCHE CARRUS','ELCHE INCA'];
-const CROSS=[];for(let m=7*60;m<=19*60;m+=30){const a=fmt(m),b=fmt(m+5);CROSS.push(['RX',CRUCE[0],CRUCE[1],a,b,a]);CROSS.push(['RX',CRUCE[1],CRUCE[0],a,b,a])}
+const CROSS=[];for(let m=7*60;m<=19*60;m+=30){const a=fmt(m),b=fmt(m+5);const pd=m<8*60?'19:00 D/A':a;CROSS.push(['RX',CRUCE[0],CRUCE[1],a,b,pd]);CROSS.push(['RX',CRUCE[1],CRUCE[0],a,b,pd])}
 const LEGS_GEN=LEGS.filter(e=>!EXCLUSIVE_ROUTES.has(e[0])&&!(e[0]==='R04'&&e[1]===CRUCE[0]&&e[2]===CRUCE[1])).concat(CROSS);
 let origin="",destination="";
 function min(s){let m=String(s).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
