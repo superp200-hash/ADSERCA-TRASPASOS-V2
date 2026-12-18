@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.102</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.103</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -215,6 +215,11 @@ const STORE_INFO={
 // 'tiendas' omitido = todas las tiendas; 'suma:true' = se muestra además del aviso normal de la tienda (no lo sustituye).
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
+  {fecha:"2026-12-24",desde:"2026-12-18",visibleHasta:"2027-01-05",color:"verde",icono:"🎄",suma:true,titulo:"HORARIO EN NAVIDAD: VÍSPERA DE LOS FESTIVOS",lineas:[
+    "JUEVES 24/12: HORARIO HABITUAL HASTA LAS 13:30 · NO SE TRABAJA POR LA TARDE.",
+    "JUEVES 31/12: HORARIO HABITUAL HASTA LAS 13:30 · NO SE TRABAJA POR LA TARDE.",
+    "MARTES 05/01: HORARIO HABITUAL HASTA LAS 18:00."
+  ]},
   {fecha:"2026-12-11",suma:true,titulo:"00 ATALAYAS: MÁQUINA AVERIADA",lineas:[
     "TENEMOS UNA MÁQUINA AVERIADA Y ESTAMOS TRABAJANDO EN SU REPARACIÓN.",
     "LAMENTAMOS LAS MOLESTIAS Y AGRADECEMOS VUESTRA PACIENCIA."
