@@ -102,7 +102,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.104</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.105</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -434,10 +434,14 @@ function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivit
   return [...m.values()].map(g=>{g.n.sort(cmp);return g.t===null?g.n[0]:g.n.join(' / ')+': '+g.t}).sort(cmp)}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderStoreAlerts(){
-  const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';const vistas=new Set();
+  const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
+  const card=a=>'<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
+  const activa=a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))};
+  // Avisos de TODAS las tiendas (sin 'tiendas'): se ven siempre, aunque no se haya elegido ningún almacén
+  DAY_ALERTS.filter(a=>!a.tiendas&&activa(a)).forEach(a=>{h+=card(a)});
   sel.forEach(st=>{
     const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&(!a.tiendas||a.tiendas.includes(st))});
-    day.forEach(a=>{if(!a.tiendas){if(vistas.has(a))return;vistas.add(a)}h+='<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>'});
+    day.filter(a=>a.tiendas).forEach(a=>{h+=card(a)});
     const i=STORE_INFO[st];if(!i)return;
     const av=day.some(a=>!a.suma)?[]:(i.avisos||[]);
     const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
