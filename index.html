@@ -19,6 +19,7 @@ button.selected{background:#17202a;color:#fff;border-color:#17202a}
 @media(max-width:900px){main{padding:8px}.grid{gap:6px}}
 @media(max-width:650px){.pickers{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.xtrip{grid-template-columns:auto 1fr}.xhs{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}.xh{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.1;color:#054F31;background:rgba(255,255,255,.55);border-radius:8px;padding:2px 8px}.xh.xp{opacity:.35;text-decoration:line-through}.xh.xn{background:#16a34a;color:#fff}.xcorte{margin-top:8px;font-weight:800;font-size:14px;color:#054F31}
 .trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.trip .lbl{display:block;font-size:12px;color:#667085;font-weight:700}.trip .val{display:block;font-size:22px;font-weight:800}
 .step.ok,.step.past{border-radius:10px;padding:10px 12px;margin-top:8px;border:0;border-left:5px solid}.step.ok{background:#e7f6ec;border-left-color:#16a34a}.step.past{background:#fdecea;border-left-color:#d92d20}.step.past .val{color:#b42318}.step.ok .val{color:#166534}.tag{float:right;font-size:12px;font-weight:800}.step.ok .tag{color:#166534}.step.past .tag{color:#b42318}
 .trn{display:block;margin-top:5px;font-size:16px;font-weight:900;color:#854d0e;line-height:1.25}.trn-no{color:#b42318}
@@ -103,7 +104,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.106</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.107</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -340,10 +341,11 @@ LEGS.forEach(e=>{if(e[1]==='ATALAYAS'){const d=min(e[3]);e[5]=fmt(d-10);if(!e[6]
 // ============================================================
 // Rutas exclusivas: sus tramos no se usan para enlazar con otras tiendas, solo entre sus dos almacenes
 const EXCLUSIVE_ROUTES=new Set(["R04B"]);
-// 11 ELCHE CARRUS <-> 29 ELCHE INCA: están a 300 m y tienen CRUCES CONTINUOS cada media hora, sin horario propio.
-// Entre ellas no se muestran horarios; para enlazar con el resto se generan cruces cada 30 min (07:00 a 19:00, 5 min de trayecto) que solo usa el motor.
+// 11 ELCHE CARRUS <-> 29 ELCHE INCA: están a 300 m. Cruces a estas horas (cada viaje lo hace una tienda), corte 5 min antes de la salida.
+// Para enlazar con el resto de rutas el motor usa estos mismos cruces (5 min de trayecto).
 const CRUCE=['ELCHE CARRUS','ELCHE INCA'];
-const CROSS=[];for(let m=7*60;m<=19*60;m+=30){const a=fmt(m),b=fmt(m+5);const pd=m<8*60?'19:00 D/A':a;CROSS.push(['RX',CRUCE[0],CRUCE[1],a,b,pd]);CROSS.push(['RX',CRUCE[1],CRUCE[0],a,b,pd])}
+const CRUCE_HORAS=['08:45','09:45','10:45','11:45','12:45','15:45','16:45','17:45','18:45'];
+const CROSS=[];CRUCE_HORAS.forEach(h=>{const m=min(h),b=fmt(m+5),pd=fmt(m-5);CROSS.push(['RX',CRUCE[0],CRUCE[1],h,b,pd]);CROSS.push(['RX',CRUCE[1],CRUCE[0],h,b,pd])});
 const LEGS_GEN=LEGS.filter(e=>!EXCLUSIVE_ROUTES.has(e[0])&&!(e[0]==='R04'&&e[1]===CRUCE[0]&&e[2]===CRUCE[1])).concat(CROSS);
 let origin="",destination="";
 function min(s){let m=String(s).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
@@ -394,7 +396,7 @@ function enumerate(from,to){
 function chainText(p){return p.legs.map(x=>fmt(x.dep)+(Math.floor(x.dep/1440)>0?" D/S":"")+" → "+fmt(x.arr)+(Math.floor(x.arr/1440)>0?" D/S":"")).join("  |  ")}
 function routeText(p){return p.legs.map(x=>DISPLAY_NAMES[x.edge[1]]||x.edge[1]).concat(DISPLAY_NAMES[p.legs[p.legs.length-1].edge[2]]||p.legs[p.legs.length-1].edge[2]).join(" → ")}
 function calc(){renderBefore();const out=document.querySelector('#result'); if(!origin||!destination){out.innerHTML='';return} if(origin===destination){out.innerHTML='<div class="result"><div class="big">Mismo almacén.</div></div>';return}
-  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){out.innerHTML='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps"><div class="step ok first"><b>🔁 CRUCES CONTINUOS CADA 30 MIN</b><div class="trip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div><span class="lbl">HORARIO</span><span class="val">SIN HORARIO</span></div></div></div></div></div>';return}
+  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){const nw=nowMin();let prox=-1;CRUCE_HORAS.forEach((h,k)=>{if(prox<0&&min(h)-5>=nw)prox=k});const hs=CRUCE_HORAS.map((h,k)=>'<span class="xh'+(min(h)-5<nw?' xp':'')+(k===prox?' xn':'')+'">'+h+'</span>').join('');out.innerHTML='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps"><div class="step ok first"><b>🔁 CRUCES ENTRE 11 Y 29</b><span class="tag">'+(prox<0?'HOY YA NO HAY · PRÓXIMO MAÑANA '+CRUCE_HORAS[0]:'PRÓXIMO '+CRUCE_HORAS[prox])+'</span><div class="trip xtrip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div class="xcol"><span class="lbl">SALIDAS</span><div class="xhs">'+hs+'</div></div></div><div class="trn xcorte">✂️ CORTE: 5 MINUTOS ANTES DE CADA SALIDA</div></div></div></div>';return}
   const r=enumerate(origin,destination); if(!r.paths.length){out.innerHTML='<div class="result"><div class="big">🔴 Sin cadena encontrada</div><div class="incident">No hay un servicio directo o una cadena válida con los horarios cargados.</div></div>';return}
   let s='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps">';
   const now=nowMin();
