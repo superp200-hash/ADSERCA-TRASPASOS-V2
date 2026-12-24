@@ -39,7 +39,10 @@ button.selected{background:#17202a;color:#fff;border-color:#17202a}
 @keyframes alertaPulsoVerde{0%,100%{background:#ecfdf3;box-shadow:0 0 0 2px #86efac,0 0 0 0 rgba(22,163,74,.55)}50%{background:#bbf7d0;box-shadow:0 0 0 3px #15803d,0 0 18px 6px rgba(22,163,74,.55)}}
 .alerta.verde{animation:alertaPulsoVerde 1.2s ease-in-out infinite}
 .alerta{animation:alertaPulso 1.2s ease-in-out infinite}.alerta .tt{animation:alertaTitulo 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta .tt{animation:none}}
+@keyframes alertaPulsoNaranja{0%,100%{background:#FFE600;box-shadow:0 0 0 3px #FF6A00,0 0 0 0 rgba(255,106,0,.8)}50%{background:#FF6A00;box-shadow:0 0 0 5px #7c2d12,0 0 30px 12px rgba(255,106,0,.85)}}
+.alerta.naranja{border-left:10px solid #7c2d12;border-radius:12px;padding:16px;animation:alertaPulsoNaranja .8s ease-in-out infinite}.alerta.naranja .tt{animation:none;color:#111;font-size:26px;text-transform:uppercase;letter-spacing:.01em}.alerta.naranja .ln{color:#111;font-size:18px;font-weight:800}
+.resumen{margin-top:12px}.resumen .step{margin-top:0}.resumen .trip.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.resumen .tag{float:right}
+@media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta.naranja,.alerta .tt{animation:none}}
 .alerta .fecha{margin-top:8px;font-size:13px;font-weight:700;color:#7a271a;opacity:.85}
 
 /* ===== REDISEÑO V2.76: solo aspecto (colores AD SERCA: azul #132169, rojo #E0201B) ===== */
@@ -104,11 +107,12 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.108</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.109</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
 <div id="store-alerts" aria-live="polite"></div>
+<div id="resumen" class="resumen"></div>
 <div class="cols">
 <section class="card pick"><div class="pickers">
 <div><h2>1 · SALE DE</h2><div id="orig" class="grid"></div></div>
@@ -213,12 +217,13 @@ const STORE_INFO={
 // 'hasta' (opcional): hora a la que la alerta se quita sola ese mismo día, ej. hasta:"20:00".
 // 'visibleHasta' (opcional): último día que se muestra, si dura más de un día (la fecha del título sigue siendo 'fecha'), ej. visibleHasta:"2026-11-16".
 // 'sinFecha' (opcional): true = el título no lleva la fecha grande al final (avisos de varios días).
-// 'color' (opcional): "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
+// 'sustituye' (opcional): lista de tiendas cuyo aviso normal tapa esta alerta (por defecto lo tapan todas las alertas salvo 'suma:true').
+// 'color' (opcional): "naranja" (el más llamativo) o "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
 // 'desde' (opcional): fecha desde la que se muestra como recordatorio antes del día, ej. desde:"2026-10-29".
 // 'tiendas' omitido = todas las tiendas; 'suma:true' = se muestra además del aviso normal de la tienda (no lo sustituye).
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
-  {fecha:"2026-12-29",desde:"2026-12-24",tiendas:["ELCHE CARRUS","ELCHE INCA"],titulo:"FESTIVO LOCAL EN ELCHE",lineas:[
+  {fecha:"2026-12-29",desde:"2026-12-24",color:"naranja",icono:"🚨",sustituye:["ELCHE CARRUS","ELCHE INCA"],titulo:"FESTIVO LOCAL EN ELCHE",lineas:[
     "SOLO ABRE 11 ELCHE CARRUS, Y SOLO PARA REPARTO.",
     "REPARTO ÚNICAMENTE A: SANTA POLA · CREVILLENTE · ALMORADÍ / DOLORES.",
     "29 ELCHE INCA: CERRADO.",
@@ -401,8 +406,9 @@ function enumerate(from,to){
 }
 function chainText(p){return p.legs.map(x=>fmt(x.dep)+(Math.floor(x.dep/1440)>0?" D/S":"")+" → "+fmt(x.arr)+(Math.floor(x.arr/1440)>0?" D/S":"")).join("  |  ")}
 function routeText(p){return p.legs.map(x=>DISPLAY_NAMES[x.edge[1]]||x.edge[1]).concat(DISPLAY_NAMES[p.legs[p.legs.length-1].edge[2]]||p.legs[p.legs.length-1].edge[2]).join(" → ")}
-function calc(){renderBefore();const out=document.querySelector('#result'); if(!origin||!destination){out.innerHTML='';return} if(origin===destination){out.innerHTML='<div class="result"><div class="big">Mismo almacén.</div></div>';return}
-  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){const nw=nowMin();let prox=-1;CRUCE_HORAS.forEach((h,k)=>{if(prox<0&&min(h)-5>=nw)prox=k});const hs=CRUCE_HORAS.map((h,k)=>'<span class="xh'+(min(h)-5<nw?' xp':'')+(k===prox?' xn':'')+'">'+h+'</span>').join('');out.innerHTML='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps"><div class="step ok first"><b>🔁 CRUCES ENTRE 11 Y 29</b><span class="tag">'+(prox<0?'HOY YA NO HAY · PRÓXIMO MAÑANA '+CRUCE_HORAS[0]:'PRÓXIMO '+CRUCE_HORAS[prox])+'</span><div class="trip xtrip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div class="xcol"><span class="lbl">SALIDAS</span><div class="xhs">'+hs+'</div></div></div><div class="trn xcorte">✂️ CORTE: 5 MINUTOS ANTES DE CADA SALIDA</div></div></div></div>';return}
+function pintaResumen(corte,llega,manana){const el=document.querySelector('#resumen');if(!el)return;el.innerHTML=corte?'<div class="step ok first"><b>SIGUIENTE LLEGADA</b>'+(manana?'<span class="tag">MAÑANA</span>':'')+'<div class="trip t2"><div><span class="lbl">H. CORTE</span><span class="val">'+corte+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+llega+'</span></div></div></div>':''}
+function calc(){renderBefore();const out=document.querySelector('#result');pintaResumen(); if(!origin||!destination){out.innerHTML='';return} if(origin===destination){out.innerHTML='<div class="result"><div class="big">Mismo almacén.</div></div>';return}
+  if(CRUCE.includes(origin)&&CRUCE.includes(destination)){const nw=nowMin();let prox=-1;CRUCE_HORAS.forEach((h,k)=>{if(prox<0&&min(h)-5>=nw)prox=k});const hs=CRUCE_HORAS.map((h,k)=>'<span class="xh'+(min(h)-5<nw?' xp':'')+(k===prox?' xn':'')+'">'+h+'</span>').join('');{const k=prox<0?0:prox,hh=CRUCE_HORAS[k];pintaResumen(fmt(min(hh)-5),fmt(min(hh)+5),prox<0)}out.innerHTML='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps"><div class="step ok first"><b>🔁 CRUCES ENTRE 11 Y 29</b><span class="tag">'+(prox<0?'HOY YA NO HAY · PRÓXIMO MAÑANA '+CRUCE_HORAS[0]:'PRÓXIMO '+CRUCE_HORAS[prox])+'</span><div class="trip xtrip"><div><span class="lbl">DISTANCIA</span><span class="val">300 m</span></div><div class="xcol"><span class="lbl">SALIDAS</span><div class="xhs">'+hs+'</div></div></div><div class="trn xcorte">✂️ CORTE: 5 MINUTOS ANTES DE CADA SALIDA</div></div></div></div>';return}
   const r=enumerate(origin,destination); if(!r.paths.length){out.innerHTML='<div class="result"><div class="big">🔴 Sin cadena encontrada</div><div class="incident">No hay un servicio directo o una cadena válida con los horarios cargados.</div></div>';return}
   let s='<div class="result"><div class="big"><span class="o">'+(DISPLAY_NAMES[origin]||origin)+'</span><span class="ar">→</span><span class="d">'+(DISPLAY_NAMES[destination]||destination)+'</span></div><div class="steps">';
   const now=nowMin();
@@ -415,6 +421,7 @@ function calc(){renderBefore();const out=document.querySelector('#result'); if(!
   // Primero los disponibles (el más próximo resaltado) y al final los ya pasados
   items.sort((a,b)=>(a.past-b.past)||(a.dep-b.dep));
   const firstIdx=items.findIndex(x=>!x.past);
+  if(firstIdx>=0){const x=items[firstIdx];pintaResumen(hoyTxt(pedidoText(x.pedido,x.dep),x),fmt(x.arr)+dsf(x.arr),x.next)}
   items.forEach((x,i)=>{const first=i===firstIdx;s+='<div class="step '+(x.past?'past':'ok')+(first?' first':'')+'"><b>Viaje '+(i+1)+'</b><span class="tag">'+(x.past?'YA PASADO':(first?'PRÓXIMO':'DISPONIBLE')+(x.next?' · MAÑANA':''))+'</span><div class="trip"><div><span class="lbl">H. PEDIDO</span><span class="val">'+hoyTxt(pedidoText(x.pedido,x.dep),x)+'</span>'+hoyTxt(trText(x),x)+'</div><div><span class="lbl">SALIDA</span><span class="val">'+fmt(x.dep)+dsf(x.dep)+'</span></div><div><span class="lbl">LLEGADA</span><span class="val">'+fmt(x.arr)+dsf(x.arr)+'</span></div></div></div>'});
   s+='</div></div>';out.innerHTML=s;
 }
@@ -444,7 +451,7 @@ function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivit
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderStoreAlerts(){
   const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
-  const card=a=>'<div class="alerta'+(a.color==='verde'?' verde':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
+  const card=a=>'<div class="alerta'+(a.color==='verde'?' verde':a.color==='naranja'?' naranja':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
   const activa=a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))};
   // Avisos de TODAS las tiendas (sin 'tiendas'): se ven siempre, aunque no se haya elegido ningún almacén
   DAY_ALERTS.filter(a=>!a.tiendas&&activa(a)).forEach(a=>{h+=card(a)});
@@ -452,7 +459,7 @@ function renderStoreAlerts(){
     const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&(!a.tiendas||a.tiendas.includes(st))});
     day.filter(a=>a.tiendas).forEach(a=>{h+=card(a)});
     const i=STORE_INFO[st];if(!i)return;
-    const av=day.some(a=>!a.suma)?[]:(i.avisos||[]);
+    const av=day.some(a=>a.sustituye?a.sustituye.includes(st):!a.suma)?[]:(i.avisos||[]);
     const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
     if(!av.length&&!rp.length)return;
     h+='<div class="storebox"><div class="'+(av.length?'warn':'info')+'"><div class="nm">'+(DISPLAY_NAMES[st]||st)+'</div>'+av.map(a=>'<div class="ln">⚠️ '+a+'</div>').join('')+rp.map(r=>r.startsWith('(')?'<div class="ln small">'+r+'</div>':'<div class="ln">🚚 '+r+'</div>').join('')+'</div></div>'});
