@@ -107,7 +107,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.109</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.110</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -458,6 +458,7 @@ function renderStoreAlerts(){
   sel.forEach(st=>{
     const day=DAY_ALERTS.filter(a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))&&(!a.tiendas||a.tiendas.includes(st))});
     day.filter(a=>a.tiendas).forEach(a=>{h+=card(a)});
+    if(st!==destination)return; // horario y repartos: solo del DESTINO (el origen no se usa para repartos)
     const i=STORE_INFO[st];if(!i)return;
     const av=day.some(a=>a.sustituye?a.sustituye.includes(st):!a.suma)?[]:(i.avisos||[]);
     const rpAll=i.repartos||[];const rp=[...groupRepartos(rpAll.filter(r=>!r.startsWith('('))),...rpAll.filter(r=>r.startsWith('('))];
