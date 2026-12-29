@@ -42,7 +42,9 @@ button.selected{background:#17202a;color:#fff;border-color:#17202a}
 @keyframes alertaPulsoNaranja{0%,100%{background:#FFE600;box-shadow:0 0 0 3px #FF6A00,0 0 0 0 rgba(255,106,0,.8)}50%{background:#FF6A00;box-shadow:0 0 0 5px #7c2d12,0 0 30px 12px rgba(255,106,0,.85)}}
 .alerta.naranja{border-left:10px solid #7c2d12;border-radius:12px;padding:16px;animation:alertaPulsoNaranja .8s ease-in-out infinite}.alerta.naranja .tt{animation:none;color:#111;font-size:26px;text-transform:uppercase;letter-spacing:.01em}.alerta.naranja .ln{color:#111;font-size:18px;font-weight:800}
 .resumen{margin-top:12px}.resumen .step{margin-top:0}.resumen .trip.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.resumen .tag{float:right}
-@media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta.naranja,.alerta .tt{animation:none}}
+@keyframes alertaPulsoMagenta{0%,100%{background:#C2007A;box-shadow:0 0 0 3px #7a004b,0 0 0 0 rgba(194,0,122,.8)}50%{background:#FF2DAA;box-shadow:0 0 0 5px #4a002d,0 0 30px 12px rgba(255,45,170,.85)}}
+.alerta.magenta{border-left:10px solid #4a002d;border-radius:12px;padding:16px;animation:alertaPulsoMagenta .8s ease-in-out infinite}.alerta.magenta .tt{animation:none;color:#fff;font-size:34px;line-height:1.1;text-transform:uppercase;letter-spacing:.01em}.alerta.magenta .ln{color:#fff;font-size:18px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.alerta,.alerta.verde,.alerta.naranja,.alerta.magenta,.alerta .tt{animation:none}}
 .alerta .fecha{margin-top:8px;font-size:13px;font-weight:700;color:#7a271a;opacity:.85}
 
 /* ===== REDISEÑO V2.76: solo aspecto (colores AD SERCA: azul #132169, rojo #E0201B) ===== */
@@ -107,7 +109,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.113</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.114</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -219,12 +221,12 @@ const STORE_INFO={
 // 'visibleHasta' (opcional): último día que se muestra, si dura más de un día (la fecha del título sigue siendo 'fecha'), ej. visibleHasta:"2026-11-16".
 // 'sinFecha' (opcional): true = el título no lleva la fecha grande al final (avisos de varios días).
 // 'sustituye' (opcional): lista de tiendas cuyo aviso normal tapa esta alerta (por defecto lo tapan todas las alertas salvo 'suma:true').
-// 'color' (opcional): "naranja" (el más llamativo) o "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
+// 'color' (opcional): "magenta", "naranja" o "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
 // 'desde' (opcional): fecha desde la que se muestra como recordatorio antes del día, ej. desde:"2026-10-29".
 // 'tiendas' omitido = todas las tiendas; 'suma:true' = se muestra además del aviso normal de la tienda (no lo sustituye).
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
-  {fecha:"2026-12-29",desde:"2026-12-24",color:"naranja",icono:"🚨",sustituye:["ELCHE CARRUS","ELCHE INCA"],titulo:"FESTIVO LOCAL EN ELCHE",lineas:[
+  {fecha:"2026-12-29",desde:"2026-12-24",color:"magenta",icono:"🚨",sinFecha:true,sustituye:["ELCHE CARRUS","ELCHE INCA"],titulo:"FESTIVO HOY EN ELCHE",lineas:[
     "SOLO ABRE 11 ELCHE CARRUS, Y SOLO PARA REPARTO.",
     "REPARTO ÚNICAMENTE A: SANTA POLA · CREVILLENTE · ALMORADÍ / DOLORES.",
     "29 ELCHE INCA: CERRADO.",
@@ -452,7 +454,7 @@ function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivit
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderStoreAlerts(){
   const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
-  const card=a=>'<div class="alerta'+(a.color==='verde'?' verde':a.color==='naranja'?' naranja':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
+  const card=a=>'<div class="alerta'+(a.color==='verde'?' verde':a.color==='naranja'?' naranja':a.color==='magenta'?' magenta':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
   const activa=a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))};
   // Avisos de TODAS las tiendas (sin 'tiendas'): se ven siempre, aunque no se haya elegido ningún almacén
   DAY_ALERTS.filter(a=>!a.tiendas&&activa(a)).forEach(a=>{h+=card(a)});
