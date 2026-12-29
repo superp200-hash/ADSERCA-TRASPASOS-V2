@@ -109,7 +109,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.116</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.117</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -495,12 +495,5 @@ try{const sv=JSON.parse(sessionStorage.getItem('tr_sel')||'null');sessionStorage
     if(m&&m[1].trim()!==cur){try{sessionStorage.setItem('tr_sel',JSON.stringify({o:origin,d:destination}))}catch(e){}location.href=base+'?v='+encodeURIComponent(m[1].trim())}}catch(e){}}
   setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('focus',check)})();
 clock();setInterval(clock,1000);renderStoreAlerts();
-</script>
-<script>/* Reyes Magos, Papá Noel y renos cruzando la pantalla: una pasada de 16 s cada minuto, sin molestar (no se puede pulsar). Hasta Nochevieja 31/12/2026 inclusive. */
-(function(){var fin=new Date(2027,0,1);if(new Date()>=fin)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var st=document.createElement('style');st.textContent='@keyframes renoVuela{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}.reno{position:fixed;left:0;z-index:5;pointer-events:none;user-select:none;font-size:30px;line-height:1;opacity:.85;white-space:nowrap;animation:renoVuela 18s linear 1 forwards}@media(max-width:700px){.reno{font-size:22px}}';
-document.head.appendChild(st);
-function pasa(){if(new Date()>=fin||document.hidden)return;var e=document.createElement('div');e.className='reno';e.setAttribute('aria-hidden','true');e.textContent='🤴🐪🤴🐪🤴🐪  🎅🛷🦌🦌';e.style.top=(8+Math.random()*60)+'px';document.body.appendChild(e);setTimeout(function(){e.remove()},19000)}
-setTimeout(pasa,5000);setInterval(pasa,60000)})();
 </script>
 </body></html>
