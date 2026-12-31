@@ -110,7 +110,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.124</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.125</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -229,6 +229,10 @@ const STORE_INFO={
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
   {fecha:"2026-12-31",desde:"2026-12-18",visibleHasta:"2027-01-05",color:"verde",icono:"🎄",suma:true,sinFecha:true,grande:true,titulo:"HORARIO EN NAVIDAD",lineasF:[["2026-12-31","JUEVES 31/12: CIERRE 13:30"],["2027-01-05","MARTES 05/01: CIERRE 18:00"]]},
+  {fecha:"2026-12-31",suma:true,tiendas:["HELLIN"],titulo:"28 HELLÍN: HORA LÍMITE DE TRASPASOS",lineas:[
+    "HOY POR LA MAÑANA: HORA LÍMITE PARA PEDIR TRASPASOS 12:15.",
+    "A PARTIR DE ESA HORA LOS TRASPASOS SALDRÁN EL LUNES."
+  ]},
   {fecha:"2026-12-11",suma:true,titulo:"00 ATALAYAS: MÁQUINA AVERIADA",lineas:[
     "TENEMOS UNA MÁQUINA AVERIADA Y ESTAMOS TRABAJANDO EN SU REPARACIÓN.",
     "LAMENTAMOS LAS MOLESTIAS Y AGRADECEMOS VUESTRA PACIENCIA."
