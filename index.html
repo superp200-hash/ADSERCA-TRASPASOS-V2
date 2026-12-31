@@ -110,7 +110,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-trans
 <body>
 <header class="top"><div class="in">
 <img class="logo" src="logo-adserca.png" alt="AD SERCA" width="72" height="72">
-<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.123</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
+<div class="ttl"><h1>TRASPASOS ENTRE TIENDAS <span class="version-badge">V2.124</span></h1><div class="sub">Call center · AD SERCA Alicante</div><div id="stats" class="small" aria-live="polite"></div></div>
 <div class="hora"><div class="lb">Hora de consulta</div><div id="clock-box"><span id="clock"></span></div></div>
 </div></header>
 <main>
@@ -220,6 +220,7 @@ const STORE_INFO={
 // Alertas de UN DÍA (festivos, incidencias...): se muestran en rojo solo ese día y solo si la tienda está seleccionada.
 // 'hasta' (opcional): hora a la que la alerta se quita sola ese mismo día, ej. hasta:"20:00".
 // 'visibleHasta' (opcional): último día que se muestra, si dura más de un día (la fecha del título sigue siendo 'fecha'), ej. visibleHasta:"2026-11-16".
+// 'lineasF' (opcional, en vez de 'lineas'): [["AAAA-MM-DD","texto"],...] horario de festivos completo; cada línea se quita sola al pasar su fecha.
 // 'sinFecha' (opcional): true = el título no lleva la fecha grande al final (avisos de varios días).
 // 'sustituye' (opcional): lista de tiendas cuyo aviso normal tapa esta alerta (por defecto lo tapan todas las alertas salvo 'suma:true').
 // 'color' (opcional): "magenta", "naranja" o "verde" para un aviso informativo en verde intermitente (por defecto es rojo).
@@ -227,12 +228,7 @@ const STORE_INFO={
 // 'tiendas' omitido = todas las tiendas; 'suma:true' = se muestra además del aviso normal de la tienda (no lo sustituye).
 // Mientras estén activas, sustituyen al aviso normal de esa tienda. Al pasar la fecha desaparecen solas.
 const DAY_ALERTS=[
-  {fecha:"2026-12-31",desde:"2026-12-30",color:"verde",icono:"🎄",suma:true,sinFecha:true,grande:true,titulo:"HORARIO EN NAVIDAD",lineas:[
-    "JUEVES 31/12: CIERRE 13:30"
-  ]},
-  {fecha:"2027-01-05",desde:"2027-01-04",color:"verde",icono:"🎄",suma:true,sinFecha:true,grande:true,titulo:"HORARIO EN NAVIDAD",lineas:[
-    "MARTES 05/01: CIERRE 18:00"
-  ]},
+  {fecha:"2026-12-31",desde:"2026-12-18",visibleHasta:"2027-01-05",color:"verde",icono:"🎄",suma:true,sinFecha:true,grande:true,titulo:"HORARIO EN NAVIDAD",lineasF:[["2026-12-31","JUEVES 31/12: CIERRE 13:30"],["2027-01-05","MARTES 05/01: CIERRE 18:00"]]},
   {fecha:"2026-12-11",suma:true,titulo:"00 ATALAYAS: MÁQUINA AVERIADA",lineas:[
     "TENEMOS UNA MÁQUINA AVERIADA Y ESTAMOS TRABAJANDO EN SU REPARACIÓN.",
     "LAMENTAMOS LAS MOLESTIAS Y AGRADECEMOS VUESTRA PACIENCIA."
@@ -444,7 +440,7 @@ function groupRepartos(list){const cmp=(a,b)=>a.localeCompare(b,'es',{sensitivit
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderStoreAlerts(){
   const sel=[...new Set([origin,destination].filter(Boolean))],today=todayStr();let h='';
-  const card=a=>'<div class="alerta'+(a.grande?' grande':'')+(a.color==='verde'?' verde':a.color==='naranja'?' naranja':a.color==='magenta'?' magenta':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+a.lineas.map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
+  const card=a=>'<div class="alerta'+(a.grande?' grande':'')+(a.color==='verde'?' verde':a.color==='naranja'?' naranja':a.color==='magenta'?' magenta':'')+'" role="alert"><div class="tt">'+(a.icono||'🚫')+' '+a.titulo+(a.sinFecha?'':' <span class="fd">'+a.fecha.split('-').reverse().join('/')+'</span>')+'</div>'+(a.lineasF?a.lineasF.filter(x=>today<=x[0]).map(x=>x[1]):a.lineas).map(l=>'<div class="ln">'+l+'</div>').join('')+'</div>';
   const activa=a=>{const fin=a.visibleHasta||a.fecha;return today>=(a.desde||a.fecha)&&today<=fin&&(today!==fin||!a.hasta||nowMin()<min(a.hasta))};
   // Avisos de TODAS las tiendas (sin 'tiendas'): se ven siempre, aunque no se haya elegido ningún almacén
   DAY_ALERTS.filter(a=>!a.tiendas&&activa(a)).forEach(a=>{h+=card(a)});
